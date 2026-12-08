@@ -22,23 +22,23 @@
       background: #ff69b4; color: #fff; border: none;
       padding: 14px 32px; font-size: 18px; font-weight: bold;
       border-radius: 12px; cursor: pointer;
-      box-shadow: 0 4px 15px rgba(255, 105, 180, 0.4);
     }
-    #restartBtn:active { transform: scale(0.96); }
   </style>
 </head>
 <body>
 <canvas id="game"></canvas>
-
 <div id="gameOver">
-  <h1>ИГРА ОКОНЧЕНА 😿</h1>
+  <h1>ИГРА ОКОНЧЕНА</h1>
   <p id="finalScore">Итоговый счёт: 0</p>
-  <button id="restartBtn">ИГРАТЬ СНОВА 🐱</button>
+  <button id="restartBtn">ИГРАТЬ СНОВА</button>
 </div>
-
 <script>
-  const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
+  try {
+    if (window.Telegram && window.Telegram.WebApp) {
+      window.Telegram.WebApp.ready();
+      window.Telegram.WebApp.expand();
+    }
+  } catch (err) {}
 
   const canvas = document.getElementById('game');
   const ctx = canvas.getContext('2d');
@@ -59,15 +59,17 @@
   let nextHeartScore = 1000;
   let invuln = 0;
   let isGameOver = false;
-  let shooting = true;
   let shootCooldown = 0;
   let spawnTick = 0;
 
-  const stars = Array.from({ length: 60 }, () => ({
-    x: Math.random() * canvas.width,
-    y: Math.random() * canvas.height,
-    speed: 2 + Math.random() * 4
-  }));
+  const stars = [];
+  for (let i = 0; i < 60; i++) {
+    stars.push({
+      x: Math.random() * canvas.width,
+      y: Math.random() * canvas.height,
+      speed: 2 + Math.random() * 4
+    });
+  }
 
   const bullets = [];
   const enemies = [];
@@ -80,15 +82,15 @@
     }
   }
 
-  window.addEventListener('mousemove', e => setPos(e.clientX));
-  window.addEventListener('touchmove', e => {
+  window.addEventListener('mousemove', function(e) { setPos(e.clientX); });
+  window.addEventListener('touchmove', function(e) {
     if (e.touches.length > 0) setPos(e.touches[0].clientX);
   }, { passive: true });
-  window.addEventListener('touchstart', e => {
+  window.addEventListener('touchstart', function(e) {
     if (e.touches.length > 0) setPos(e.touches[0].clientX);
   }, { passive: true });
 
-  restartBtn.addEventListener('click', () => {
+  restartBtn.addEventListener('click', function() {
     score = 0;
     lives = 3;
     nextHeartScore = 1000;
@@ -103,12 +105,9 @@
   });
 
   function drawCat(cx, cy) {
-    // При получении урона котик мигает
     if (invuln > 0 && Math.floor(invuln / 4) % 2 === 0) return;
-
     const furColor = invuln > 0 ? '#ffb6c1' : '#ffffff';
 
-    // Ушки
     ctx.fillStyle = furColor;
     ctx.beginPath();
     ctx.moveTo(cx - 24, cy - 8); ctx.lineTo(cx - 22, cy - 34); ctx.lineTo(cx - 6, cy - 18);
@@ -117,7 +116,6 @@
     ctx.moveTo(cx + 24, cy - 8); ctx.lineTo(cx + 22, cy - 34); ctx.lineTo(cx + 6, cy - 18);
     ctx.fill();
 
-    // Розовые вставки ушек
     ctx.fillStyle = '#ff69b4';
     ctx.beginPath();
     ctx.moveTo(cx - 20, cy - 11); ctx.lineTo(cx - 19, cy - 27); ctx.lineTo(cx - 9, cy - 17);
@@ -126,13 +124,11 @@
     ctx.moveTo(cx + 20, cy - 11); ctx.lineTo(cx + 19, cy - 27); ctx.lineTo(cx + 9, cy - 17);
     ctx.fill();
 
-    // Голова котика
     ctx.fillStyle = furColor;
     ctx.beginPath();
     ctx.ellipse(cx, cy, 25, 22, 0, 0, Math.PI * 2);
     ctx.fill();
 
-    // Глазки
     ctx.fillStyle = '#00bfff';
     ctx.beginPath(); ctx.arc(cx - 9, cy - 4, 5, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.arc(cx + 9, cy - 4, 5, 0, Math.PI * 2); ctx.fill();
@@ -141,13 +137,11 @@
     ctx.beginPath(); ctx.ellipse(cx - 9, cy - 4, 2, 3.5, 0, 0, Math.PI * 2); ctx.fill();
     ctx.beginPath(); ctx.ellipse(cx + 9, cy - 4, 2, 3.5, 0, 0, Math.PI * 2); ctx.fill();
 
-    // Розовый носик
     ctx.fillStyle = '#ff69b4';
     ctx.beginPath();
     ctx.moveTo(cx - 4, cy + 3); ctx.lineTo(cx + 4, cy + 3); ctx.lineTo(cx, cy + 8);
     ctx.fill();
 
-    // Усики
     ctx.strokeStyle = '#d3d3d3';
     ctx.lineWidth = 2;
     ctx.beginPath();
@@ -161,12 +155,11 @@
   function loop() {
     ctx.fillStyle = '#120c20';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-
     const catY = canvas.height - 90;
 
-    // Звёзды
     ctx.fillStyle = '#ffffff';
-    for (const s of stars) {
+    for (let i = 0; i < stars.length; i++) {
+      const s = stars[i];
       s.y += s.speed;
       if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
       ctx.fillRect(s.x, s.y, 2, 2);
@@ -175,26 +168,23 @@
     if (!isGameOver) {
       if (invuln > 0) invuln--;
 
-      // Автострельба
       if (shootCooldown > 0) shootCooldown--;
-      if (shooting && shootCooldown === 0) {
+      if (shootCooldown === 0) {
         bullets.push({ x: shipX, y: catY - 35 });
         shootCooldown = 8;
       }
 
-      // Спавн розовых метеоритов
       spawnTick++;
       if (spawnTick % 20 === 0) {
         const size = 32 + Math.random() * 22;
         enemies.push({
           x: 20 + Math.random() * (canvas.width - 70),
           y: -50,
-          size,
+          size: size,
           speed: 4 + Math.random() * 4
         });
       }
 
-      // Лазерные выстрелы
       ctx.fillStyle = '#00ffff';
       for (let i = bullets.length - 1; i >= 0; i--) {
         bullets[i].y -= 14;
@@ -202,11 +192,9 @@
         if (bullets[i].y < -20) bullets.splice(i, 1);
       }
 
-      // Розовые метеориты
       for (let i = enemies.length - 1; i >= 0; i--) {
         const e = enemies[i];
         e.y += e.speed;
-
         const r = e.size / 2;
         const cx = e.x + r;
         const cy = e.y + r;
@@ -219,7 +207,6 @@
         ctx.fillStyle = '#ff1493';
         ctx.beginPath(); ctx.arc(e.x + r * 0.8, e.y + r * 0.8, r * 0.35, 0, Math.PI * 2); ctx.fill();
 
-        // Попадание лазера по метеориту
         let hit = false;
         for (let j = bullets.length - 1; j >= 0; j--) {
           const b = bullets[j];
@@ -237,25 +224,17 @@
             enemies.splice(i, 1);
             score += 10;
 
-            // Бонусное сердечко каждые 1000 очков
             if (score >= nextHeartScore) {
               lives++;
               nextHeartScore += 1000;
-              floatingTexts.push({
-                text: '+1 ♥!',
-                x: shipX,
-                y: catY - 45,
-                life: 50
-              });
+              floatingTexts.push({ text: '+1 ♥!', x: shipX, y: catY - 45, life: 50 });
             }
-
             hit = true;
             break;
           }
         }
 
         if (!hit) {
-          // Столкновение метеорита с котиком
           const dist = Math.hypot(cx - shipX, cy - catY);
           if (invuln === 0 && dist < r + 21) {
             for (let k = 0; k < 12; k++) {
@@ -269,12 +248,11 @@
             }
             enemies.splice(i, 1);
             lives--;
-            invuln = 55; // Неуязвимость на ~1 секунду после удара
-
+            invuln = 55;
             if (lives <= 0) {
               lives = 0;
               isGameOver = true;
-              finalScoreText.textContent = `Итоговый счёт: ${score}`;
+              finalScoreText.textContent = 'Итоговый счёт: ' + score;
               gameOverScreen.style.display = 'flex';
             }
           } else if (e.y > canvas.height + 50) {
@@ -286,7 +264,6 @@
       drawCat(shipX, catY);
     }
 
-    // Искры взрыва
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx; p.y += p.vy; p.life--;
@@ -295,7 +272,6 @@
       if (p.life <= 0) particles.splice(i, 1);
     }
 
-    // Всплывающие уведомления (+1 ♥!)
     for (let i = floatingTexts.length - 1; i >= 0; i--) {
       const ft = floatingTexts[i];
       ft.y -= 1.2;
@@ -308,17 +284,19 @@
       if (ft.life <= 0) floatingTexts.splice(i, 1);
     }
 
-    // Счёт и жизни сверху
     ctx.fillStyle = '#ffffff';
     ctx.font = 'bold 18px Segoe UI, sans-serif';
-    ctx.fillText(`СЧЁТ: ${score}`, 16, 32);
+    ctx.fillText('СЧЁТ: ' + score, 16, 32);
 
     ctx.fillStyle = '#ff69b4';
     ctx.textAlign = 'right';
-    const heartsDisplay = lives <= 6 ? '♥ '.repeat(lives).trim() : `♥ x${lives}`;
+    const heartsDisplay = lives <= 6 ? '♥ '.repeat(lives).trim() : '♥ x' + lives;
     ctx.fillText(heartsDisplay, canvas.width - 16, 32);
     ctx.textAlign = 'left';
 
-requestAnimationFrame(loop);
-}
-loop();
+    requestAnimationFrame(loop);
+  }
+  loop();
+</script>
+</body>
+</html>
