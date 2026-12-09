@@ -3,11 +3,10 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Space Arcade — 2 в 1</title>
-  <script src="https://telegram.org"></script>
+  <title>Arcade Hub — 5 игр</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-    body { background: #120c20; overflow: hidden; font-family: 'Segoe UI', sans-serif; touch-action: none; color: #fff; }
+    body { background: #120c20; overflow: hidden; font-family: sans-serif; touch-action: none; color: #fff; }
     canvas { display: block; width: 100vw; height: 100vh; }
 
     #mainMenu {
@@ -15,29 +14,32 @@
       background: radial-gradient(circle at top, #241445, #120c20);
       display: flex; flex-direction: column;
       align-items: center; justify-content: center;
-      padding: 20px; z-index: 20; text-align: center;
+      padding: 16px; z-index: 20; text-align: center;
+      overflow-y: auto;
     }
-    #mainMenu h1 { font-size: 30px; margin-bottom: 8px; color: #ff69b4; }
-    #mainMenu p { font-size: 15px; color: #b8b0d0; margin-bottom: 28px; }
+    #mainMenu h1 { font-size: 26px; margin-bottom: 6px; color: #ff69b4; }
+    #mainMenu p { font-size: 14px; color: #b8b0d0; margin-bottom: 18px; }
 
     .game-card {
-      width: 100%; max-width: 340px;
-      background: rgba(255, 255, 255, 0.07);
-      border: 2px solid rgba(255, 105, 180, 0.45);
-      border-radius: 18px; padding: 18px;
-      margin-bottom: 16px; cursor: pointer;
-      transition: transform 0.15s, background 0.15s;
+      width: 100%; max-width: 350px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 2px solid rgba(255, 105, 180, 0.55);
+      border-radius: 14px; padding: 12px 16px;
+      margin-bottom: 10px; cursor: pointer;
+      text-align: left;
     }
-    .game-card:hover { background: rgba(255, 255, 255, 0.12); }
     .game-card:active { transform: scale(0.97); }
-    .game-card.race { border-color: rgba(0, 229, 255, 0.55); }
-    .game-card h2 { font-size: 22px; margin-bottom: 6px; }
-    .game-card span { font-size: 13px; color: #d0c8e8; }
+    .game-card.c2 { border-color: rgba(0, 229, 255, 0.65); }
+    .game-card.c3 { border-color: rgba(74, 222, 128, 0.65); }
+    .game-card.c4 { border-color: rgba(250, 204, 21, 0.65); }
+    .game-card.c5 { border-color: rgba(192, 132, 252, 0.65); }
+    .game-card h2 { font-size: 18px; margin-bottom: 3px; pointer-events: none; }
+    .game-card span { font-size: 12px; color: #d0c8e8; pointer-events: none; }
 
     #backMenuBtn {
       position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.18); color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      background: rgba(255, 255, 255, 0.22); color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.4);
       padding: 6px 16px; border-radius: 20px;
       font-size: 13px; font-weight: bold; cursor: pointer;
       display: none; z-index: 15;
@@ -45,16 +47,16 @@
 
     #gameOver {
       position: fixed; inset: 0;
-      background: rgba(18, 12, 32, 0.88);
+      background: rgba(18, 12, 32, 0.9);
       display: none; flex-direction: column;
       align-items: center; justify-content: center;
       text-align: center; z-index: 25;
     }
-    #gameOver h1 { color: #ff69b4; font-size: 32px; margin-bottom: 10px; }
-    #gameOver p { font-size: 20px; color: #ffb6c1; margin-bottom: 24px; }
+    #gameOver h1 { color: #ff69b4; font-size: 30px; margin-bottom: 10px; }
+    #gameOver p { font-size: 18px; color: #ffb6c1; margin-bottom: 22px; }
     .btn {
       background: #ff69b4; color: #fff; border: none;
-      padding: 13px 28px; font-size: 17px; font-weight: bold;
+      padding: 12px 26px; font-size: 16px; font-weight: bold;
       border-radius: 12px; cursor: pointer; margin: 6px;
     }
     .btn.secondary { background: #3b2d63; }
@@ -63,21 +65,36 @@
 <body>
 
 <div id="mainMenu">
-  <h1>ВЫБЕРИ ИГРУ 🎮</h1>
-  <p>Нажми на карточку, чтобы начать</p>
+  <h1>ИГРОВОЙ ЦЕНТР (5 ИГР)</h1>
+  <p>Нажми на любую карточку, чтобы начать</p>
 
   <div class="game-card" id="btnCat">
-    <h2>🐱 Космо-котик</h2>
-    <span>Сбивай розовые метеориты и получай +1 ♥ за каждую 1000 очков</span>
+    <h2>1. Космо-котик</h2>
+    <span>Сбивай розовые метеориты (+1 жизнь каждые 1000 очков)</span>
   </div>
 
-  <div class="game-card race" id="btnRace">
-    <h2>🏎️ Неоновые гонки</h2>
-    <span>Обгоняй машины на трассе, собирай нитро-монеты и ставь рекорд</span>
+  <div class="game-card c2" id="btnRace">
+    <h2>2. Неоновые гонки</h2>
+    <span>Обгоняй машины на трассе и собирай золотые монеты</span>
+  </div>
+
+  <div class="game-card c3" id="btnSnake">
+    <h2>3. Классическая Змейка</h2>
+    <span>Собирай яблоки, расти и не врезайся в себя (свайпы / стрелки)</span>
+  </div>
+
+  <div class="game-card c4" id="btnCatch">
+    <h2>4. Ловец звёзд и рыбок</h2>
+    <span>Лови падающие звёзды и золотых рыбок, уворачивайся от бомб</span>
+  </div>
+
+  <div class="game-card c5" id="btnFlappy">
+    <h2>5. Флэппи-котик</h2>
+    <span>Нажимай на экран, чтобы пролетать между неоновыми трубами</span>
   </div>
 </div>
 
-<button id="backMenuBtn">☰ Меню</button>
+<button id="backMenuBtn">Меню</button>
 <canvas id="game"></canvas>
 
 <div id="gameOver">
@@ -88,20 +105,13 @@
 </div>
 
 <script>
-  try {
-    if (window.Telegram && window.Telegram.WebApp) {
-      window.Telegram.WebApp.ready();
-      window.Telegram.WebApp.expand();
-    }
-  } catch (err) {}
-
-  const canvas = document.getElementById('game');
-  const ctx = canvas.getContext('2d');
-  const mainMenu = document.getElementById('mainMenu');
-  const backMenuBtn = document.getElementById('backMenuBtn');
-  const gameOverScreen = document.getElementById('gameOver');
-  const overTitle = document.getElementById('overTitle');
-  const finalScoreText = document.getElementById('finalScore');
+  var canvas = document.getElementById('game');
+  var ctx = canvas.getContext('2d');
+  var mainMenu = document.getElementById('mainMenu');
+  var backMenuBtn = document.getElementById('backMenuBtn');
+  var gameOverScreen = document.getElementById('gameOver');
+  var overTitle = document.getElementById('overTitle');
+  var finalScoreText = document.getElementById('finalScore');
 
   function resize() {
     canvas.width = window.innerWidth;
@@ -110,35 +120,38 @@
   window.addEventListener('resize', resize);
   resize();
 
-  const urlParams = new URLSearchParams(window.location.search);
-  let currentMode = null;
-  let isGameOver = false;
-  let score = 0;
-  let lives = 3;
-  let nextHeartScore = 1000;
-  let invuln = 0;
-  let playerX = canvas.width / 2;
-  let tick = 0;
+  var currentMode = null;
+  var isGameOver = false;
+  var score = 0;
+  var lives = 3;
+  var nextHeartScore = 1000;
+  var invuln = 0;
+  var playerX = canvas.width / 2;
+  var tick = 0;
 
-  const stars = [];
-  for (let i = 0; i < 60; i++) {
-    stars.push({
-      x: Math.random() * canvas.width,
-      y: Math.random() * canvas.height,
-      speed: 2 + Math.random() * 4
-    });
+  var stars = [];
+  for (var i = 0; i < 55; i++) {
+    stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, speed: 2 + Math.random() * 4 });
   }
 
-  const bullets = [];
-  const enemies = [];
-  const particles = [];
-  const floatingTexts = [];
-  let shootCooldown = 0;
+  var bullets = [], enemies = [], particles = [], floatingTexts = [];
+  var shootCooldown = 0;
 
-  const traffic = [];
-  const coins = [];
-  let roadOffset = 0;
-  let raceSpeed = 7;
+  var traffic = [], coins = [], roadOffset = 0, raceSpeed = 7;
+
+  var snake = [], snakeDir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, apple = { x: 10, y: 10 }, gridSize = 20, cols = 20, rows = 20;
+  var touchStartX = 0, touchStartY = 0;
+
+  var fallingItems = [];
+
+  var flappyY = 250, flappyVel = 0, pipes = [];
+
+  function triggerGameOver(titleText) {
+    isGameOver = true;
+    overTitle.textContent = titleText;
+    finalScoreText.textContent = 'Итоговый счёт: ' + score;
+    gameOverScreen.style.display = 'flex';
+  }
 
   function openMenu() {
     currentMode = null;
@@ -168,39 +181,103 @@
     floatingTexts.length = 0;
     traffic.length = 0;
     coins.length = 0;
+    fallingItems.length = 0;
+    pipes.length = 0;
     raceSpeed = 7;
+
+    if (mode === 'snake') {
+      cols = Math.floor(canvas.width / gridSize);
+      rows = Math.floor(canvas.height / gridSize);
+      var sx = Math.floor(cols / 2);
+      var sy = Math.floor(rows / 2);
+      snake = [{ x: sx, y: sy }, { x: sx - 1, y: sy }, { x: sx - 2, y: sy }];
+      snakeDir = { x: 1, y: 0 };
+      nextDir = { x: 1, y: 0 };
+      spawnApple();
+    } else if (mode === 'flappy') {
+      flappyY = canvas.height / 2;
+      flappyVel = 0;
+    }
   }
 
-  document.getElementById('btnCat').addEventListener('click', function() { startGame('cat'); });
-  document.getElementById('btnRace').addEventListener('click', function() { startGame('race'); });
-  document.getElementById('backMenuBtn').addEventListener('click', openMenu);
-  document.getElementById('menuFromOverBtn').addEventListener('click', openMenu);
-  document.getElementById('restartBtn').addEventListener('click', function() {
-    if (currentMode) startGame(currentMode);
-  });
+  function spawnApple() {
+    apple.x = 1 + Math.floor(Math.random() * Math.max(5, cols - 2));
+    apple.y = 3 + Math.floor(Math.random() * Math.max(5, rows - 4));
+  }
 
-  function setPos(clientX) {
+  document.getElementById('btnCat').onclick = function() { startGame('cat'); };
+  document.getElementById('btnRace').onclick = function() { startGame('race'); };
+  document.getElementById('btnSnake').onclick = function() { startGame('snake'); };
+  document.getElementById('btnCatch').onclick = function() { startGame('catch'); };
+  document.getElementById('btnFlappy').onclick = function() { startGame('flappy'); };
+  document.getElementById('backMenuBtn').onclick = openMenu;
+  document.getElementById('menuFromOverBtn').onclick = openMenu;
+  document.getElementById('restartBtn').onclick = function() { if (currentMode) startGame(currentMode); };
+
+  function setHorizontalPos(clientX) {
     if (isGameOver || !currentMode) return;
-    if (currentMode === 'cat') {
+    if (currentMode === 'cat' || currentMode === 'catch') {
       playerX = Math.max(35, Math.min(canvas.width - 35, clientX));
-    } else {
-      const roadW = Math.min(340, canvas.width - 30);
-      const roadLeft = (canvas.width - roadW) / 2;
+    } else if (currentMode === 'race') {
+      var roadW = Math.min(340, canvas.width - 30);
+      var roadLeft = (canvas.width - roadW) / 2;
       playerX = Math.max(roadLeft + 26, Math.min(roadLeft + roadW - 26, clientX));
     }
   }
 
-  window.addEventListener('mousemove', function(e) { setPos(e.clientX); });
-  window.addEventListener('touchmove', function(e) {
-    if (e.touches.length > 0) setPos(e.touches[0].clientX);
-  }, { passive: true });
+  window.addEventListener('mousemove', function(e) { setHorizontalPos(e.clientX); });
+
+  window.addEventListener('mousedown', function() {
+    if (currentMode === 'flappy' && !isGameOver) { flappyVel = -7.5; }
+  });
+
   window.addEventListener('touchstart', function(e) {
-    if (e.touches.length > 0) setPos(e.touches[0].clientX);
+    if (e.touches.length > 0) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      setHorizontalPos(touchStartX);
+      if (currentMode === 'flappy' && !isGameOver) { flappyVel = -7.5; }
+    }
   }, { passive: true });
+
+  window.addEventListener('touchmove', function(e) {
+    if (e.touches.length > 0) {
+      var cx = e.touches[0].clientX;
+      var cy = e.touches[0].clientY;
+      setHorizontalPos(cx);
+
+      if (currentMode === 'snake' && !isGameOver) {
+        var dx = cx - touchStartX;
+        var dy = cy - touchStartY;
+        if (Math.abs(dx) > 25 || Math.abs(dy) > 25) {
+          if (Math.abs(dx) > Math.abs(dy)) {
+            if (dx > 0 && snakeDir.x !== -1) nextDir = { x: 1, y: 0 };
+            else if (dx < 0 && snakeDir.x !== 1) nextDir = { x: -1, y: 0 };
+          } else {
+            if (dy > 0 && snakeDir.y !== -1) nextDir = { x: 0, y: 1 };
+            else if (dy < 0 && snakeDir.y !== 1) nextDir = { x: 0, y: -1 };
+          }
+          touchStartX = cx;
+          touchStartY = cy;
+        }
+      }
+    }
+  }, { passive: true });
+
+  window.addEventListener('keydown', function(e) {
+    if (currentMode === 'snake' && !isGameOver) {
+      if (e.key === 'ArrowUp' && snakeDir.y !== 1) nextDir = { x: 0, y: -1 };
+      if (e.key === 'ArrowDown' && snakeDir.y !== -1) nextDir = { x: 0, y: 1 };
+      if (e.key === 'ArrowLeft' && snakeDir.x !== 1) nextDir = { x: -1, y: 0 };
+      if (e.key === 'ArrowRight' && snakeDir.x !== -1) nextDir = { x: 1, y: 0 };
+    } else if (currentMode === 'flappy' && !isGameOver && e.code === 'Space') {
+      flappyVel = -7.5;
+    }
+  });
 
   function drawCat(cx, cy) {
     if (invuln > 0 && Math.floor(invuln / 4) % 2 === 0) return;
-    const fur = invuln > 0 ? '#ffb6c1' : '#ffffff';
+    var fur = invuln > 0 ? '#ffb6c1' : '#ffffff';
 
     ctx.fillStyle = fur;
     ctx.beginPath(); ctx.moveTo(cx - 24, cy - 8); ctx.lineTo(cx - 22, cy - 34); ctx.lineTo(cx - 6, cy - 18); ctx.fill();
@@ -235,8 +312,8 @@
 
   function drawCar(cx, cy, color, isPlayer) {
     if (isPlayer && invuln > 0 && Math.floor(invuln / 4) % 2 === 0) return;
-    const w = 44, h = 76;
-    const x = cx - w / 2, y = cy - h / 2;
+    var w = 44, h = 76;
+    var x = cx - w / 2, y = cy - h / 2;
 
     ctx.fillStyle = '#111111';
     ctx.fillRect(x - 4, y + 10, 6, 16);
@@ -251,19 +328,27 @@
     ctx.fillRect(x + 6, y + (isPlayer ? 16 : 42), w - 12, 16);
 
     ctx.fillStyle = isPlayer ? '#00ffff' : '#ff3366';
-    const lightY = isPlayer ? y + 2 : y + h - 6;
+    var lightY = isPlayer ? y + 2 : y + h - 6;
     ctx.fillRect(x + 6, lightY, 8, 4);
     ctx.fillRect(x + w - 14, lightY, 8, 4);
+  }
+
+  function checkBonusHeart(x, y) {
+    if (score >= nextHeartScore) {
+      lives++;
+      nextHeartScore += 1000;
+      floatingTexts.push({ text: '+1 жизнь!', x: x, y: y, life: 50 });
+    }
   }
 
   function updateCat() {
     ctx.fillStyle = '#120c20';
     ctx.fillRect(0, 0, canvas.width, canvas.height);
-    const catY = canvas.height - 90;
+    var catY = canvas.height - 90;
 
     ctx.fillStyle = '#ffffff';
-    for (let i = 0; i < stars.length; i++) {
-      const s = stars[i];
+    for (var i = 0; i < stars.length; i++) {
+      var s = stars[i];
       s.y += s.speed;
       if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
       ctx.fillRect(s.x, s.y, 2, 2);
@@ -279,160 +364,324 @@
 
       tick++;
       if (tick % 20 === 0) {
-        const size = 32 + Math.random() * 22;
+        var size = 32 + Math.random() * 22;
         enemies.push({ x: 20 + Math.random() * (canvas.width - 70), y: -50, size: size, speed: 4 + Math.random() * 4 });
       }
 
       ctx.fillStyle = '#00ffff';
-      for (let i = bullets.length - 1; i >= 0; i--) {
-bullets[i].y -= 14;
-ctx.fillRect(bullets[i].x - 3, bullets[i].y, 6, 18);
-if (bullets[i].y < -20) bullets.splice(i, 1);
-}
-for (let i = enemies.length - 1; i >= 0; i--) {
-const e = enemies[i];
-e.y += e.speed;
-const r = e.size / 2, cx = e.x + r, cy = e.y + r;
-ctx.fillStyle = '#ff69b4'; ctx.strokeStyle = '#ffb6c1'; ctx.lineWidth = 2;
-ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-ctx.fillStyle = '#ff1493';
-ctx.beginPath(); ctx.arc(e.x + r * 0.8, e.y + r * 0.8, r * 0.35, 0, Math.PI * 2); ctx.fill();
-let hit = false;
-for (let j = bullets.length - 1; j >= 0; j--) {
-const b = bullets[j];
-if (b.x >= e.x - 4 && b.x <= e.x + e.size + 4 && b.y >= e.y && b.y <= e.y + e.size) {
-for (let k = 0; k < 8; k++) {
-particles.push({ x: cx, y: cy, vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12, life: 14, color: k % 2 === 0 ? '#ff69b4' : '#ffb6c1' });
-}
-bullets.splice(j, 1); enemies.splice(i, 1);
-score += 10;
-if (score >= nextHeartScore) {
-lives++; nextHeartScore += 1000;
-floatingTexts.push({ text: '+1 ♥!', x: playerX, y: catY - 45, life: 50 });
-}
-hit = true; break;
-}
-}
-if (!hit) {
-if (invuln === 0 && Math.hypot(cx - playerX, cy - catY) < r + 21) {
-enemies.splice(i, 1); lives--; invuln = 55;
-if (lives <= 0) {
-lives = 0; isGameOver = true;
-overTitle.textContent = 'ИГРА ОКОНЧЕНА 😿';
-finalScoreText.textContent = 'Итоговый счёт: ' + score;
-gameOverScreen.style.display = 'flex';
-}
-} else if (e.y > canvas.height + 50) enemies.splice(i, 1);
-}
-}
-drawCat(playerX, catY);
-}
-}
-function updateRace() {
-ctx.fillStyle = '#0d091a';
-ctx.fillRect(0, 0, canvas.width, canvas.height);
-const roadW = Math.min(340, canvas.width - 30);
-const roadLeft = (canvas.width - roadW) / 2;
-const carY = canvas.height - 105;
-ctx.fillStyle = '#1e1933';
-ctx.fillRect(roadLeft, 0, roadW, canvas.height);
-ctx.fillStyle = '#00e5ff';
-ctx.fillRect(roadLeft - 4, 0, 4, canvas.height);
-ctx.fillRect(roadLeft + roadW, 0, 4, canvas.height);
-if (!isGameOver) roadOffset = (roadOffset + raceSpeed) % 60;
-ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-for (let y = -60 + roadOffset; y < canvas.height; y += 60) {
-ctx.fillRect(roadLeft + roadW / 3 - 2, y, 4, 32);
-ctx.fillRect(roadLeft + (roadW * 2) / 3 - 2, y, 4, 32);
-}
-if (!isGameOver) {
-if (invuln > 0) invuln--;
-tick++;
-score += 1;
-if (tick % 300 === 0 && raceSpeed < 16) raceSpeed += 0.7;
-if (score >= nextHeartScore) {
-lives++; nextHeartScore += 1000;
-floatingTexts.push({ text: '+1 ♥!', x: playerX, y: carY - 50, life: 50 });
-}
-if (tick % 38 === 0) {
-const lane = Math.floor(Math.random() * 3);
-const laneX = roadLeft + (roadW / 6) + lane * (roadW / 3);
-const colors = ['#ff69b4', '#ff9800', '#a855f7', '#ef4444'];
-traffic.push({ x: laneX, y: -80, speed: raceSpeed * 0.65, color: colors[Math.floor(Math.random() * colors.length)] });
-}
-if (tick % 55 === 0) {
-const lane = Math.floor(Math.random() * 3);
-const laneX = roadLeft + (roadW / 6) + lane * (roadW / 3);
-coins.push({ x: laneX, y: -40 });
-}
-for (let i = coins.length - 1; i >= 0; i--) {
-const c = coins[i];
-c.y += raceSpeed;
-ctx.fillStyle = '#ffd700';
-ctx.beginPath(); ctx.arc(c.x, c.y, 12, 0, Math.PI * 2); ctx.fill();
-ctx.fillStyle = '#ffffff';
-ctx.beginPath(); ctx.arc(c.x - 3, c.y - 3, 3, 0, Math.PI * 2); ctx.fill();
-if (Math.abs(c.x - playerX) < 32 && Math.abs(c.y - carY) < 45) {
-score += 50;
-floatingTexts.push({ text: '+50', x: c.x, y: c.y, life: 30 });
-coins.splice(i, 1);
-} else if (c.y > canvas.height + 30) coins.splice(i, 1);
-}
-for (let i = traffic.length - 1; i >= 0; i--) {
-const t = traffic[i];
-t.y += t.speed;
-drawCar(t.x, t.y, t.color, false);
-if (invuln === 0 && Math.abs(t.x - playerX) < 38 && Math.abs(t.y - carY) < 68) {
-traffic.splice(i, 1);
-lives--;
-invuln = 55;
-if (lives <= 0) {
-lives = 0; isGameOver = true;
-overTitle.textContent = 'АВАРИЯ! 💥';
-finalScoreText.textContent = 'Итоговый счёт: ' + score;
-gameOverScreen.style.display = 'flex';
-}
-} else if (t.y > canvas.height + 90) traffic.splice(i, 1);
-}
-drawCar(playerX, carY, '#00e5ff', true);
-}
-}
-function loop() {
-if (currentMode === 'cat') updateCat();
-else if (currentMode === 'race') updateRace();
-if (currentMode) {
-for (let i = particles.length - 1; i >= 0; i--) {
-const p = particles[i];
-p.x += p.vx; p.y += p.vy; p.life--;
-ctx.fillStyle = p.color;
-ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
-if (p.life <= 0) particles.splice(i, 1);
-}
-for (let i = floatingTexts.length - 1; i >= 0; i--) {
-const ft = floatingTexts[i];
-ft.y -= 1.2; ft.life--;
-ctx.fillStyle = '#ff69b4';
-ctx.font = 'bold 20px Segoe UI, sans-serif';
-ctx.textAlign = 'center';
-ctx.fillText(ft.text, ft.x, ft.y);
-ctx.textAlign = 'left';
-if (ft.life <= 0) floatingTexts.splice(i, 1);
-}
-ctx.fillStyle = '#ffffff';
-ctx.font = 'bold 18px Segoe UI, sans-serif';
-ctx.fillText('СЧЁТ: ' + score, 16, 34);
-ctx.fillStyle = '#ff69b4';
-ctx.textAlign = 'right';
-const heartsDisplay = lives <= 6 ? '♥ '.repeat(lives).trim() : '♥ x' + lives;
-ctx.fillText(heartsDisplay, canvas.width - 16, 34);
-ctx.textAlign = 'left';
-}
-requestAnimationFrame(loop);
-}
-const initialGame = urlParams.get('game');
-if (initialGame === 'cat' || initialGame === 'race') {
-startGame(initialGame);
-}
-loop();
+      for (var i = bullets.length - 1; i >= 0; i--) {
+        bullets[i].y -= 14;
+        ctx.fillRect(bullets[i].x - 3, bullets[i].y, 6, 18);
+        if (bullets[i].y < -20) bullets.splice(i, 1);
+      }
 
+      for (var i = enemies.length - 1; i >= 0; i--) {
+        var e = enemies[i];
+        e.y += e.speed;
+        var r = e.size / 2, cx = e.x + r, cy = e.y + r;
+
+        ctx.fillStyle = '#ff69b4'; ctx.strokeStyle = '#ffb6c1'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = '#ff1493';
+        ctx.beginPath(); ctx.arc(e.x + r * 0.8, e.y + r * 0.8, r * 0.35, 0, Math.PI * 2); ctx.fill();
+
+        var hit = false;
+        for (var j = bullets.length - 1; j >= 0; j--) {
+          var b = bullets[j];
+          if (b.x >= e.x - 4 && b.x <= e.x + e.size + 4 && b.y >= e.y && b.y <= e.y + e.size) {
+            for (var k = 0; k < 8; k++) {
+              particles.push({ x: cx, y: cy, vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12, life: 14, color: k % 2 === 0 ? '#ff69b4' : '#ffb6c1' });
+            }
+            bullets.splice(j, 1); enemies.splice(i, 1);
+            score += 10;
+            checkBonusHeart(playerX, catY - 45);
+            hit = true; break;
+          }
+        }
+
+        if (!hit) {
+          if (invuln === 0 && Math.hypot(cx - playerX, cy - catY) < r + 21) {
+            enemies.splice(i, 1); lives--; invuln = 55;
+            if (lives <= 0) { lives = 0; triggerGameOver('ИГРА ОКОНЧЕНА'); }
+          } else if (e.y > canvas.height + 50) enemies.splice(i, 1);
+        }
+      }
+      drawCat(playerX, catY);
+    }
+  }
+
+  function updateRace() {
+    ctx.fillStyle = '#0d091a';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    var roadW = Math.min(340, canvas.width - 30);
+    var roadLeft = (canvas.width - roadW) / 2;
+    var carY = canvas.height - 105;
+
+    ctx.fillStyle = '#1e1933';
+    ctx.fillRect(roadLeft, 0, roadW, canvas.height);
+
+    ctx.fillStyle = '#00e5ff';
+    ctx.fillRect(roadLeft - 4, 0, 4, canvas.height);
+    ctx.fillRect(roadLeft + roadW, 0, 4, canvas.height);
+
+    if (!isGameOver) roadOffset = (roadOffset + raceSpeed) % 60;
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+    for (var y = -60 + roadOffset; y < canvas.height; y += 60) {
+      ctx.fillRect(roadLeft + roadW / 3 - 2, y, 4, 32);
+      ctx.fillRect(roadLeft + (roadW * 2) / 3 - 2, y, 4, 32);
+    }
+
+    if (!isGameOver) {
+      if (invuln > 0) invuln--;
+      tick++;
+      score += 1;
+      if (tick % 300 === 0 && raceSpeed < 16) raceSpeed += 0.7;
+      checkBonusHeart(playerX, carY - 50);
+
+      if (tick % 38 === 0) {
+        var lane = Math.floor(Math.random() * 3);
+        var laneX = roadLeft + (roadW / 6) + lane * (roadW / 3);
+        var colors = ['#ff69b4', '#ff9800', '#a855f7', '#ef4444'];
+        traffic.push({ x: laneX, y: -80, speed: raceSpeed * 0.65, color: colors[Math.floor(Math.random() * colors.length)] });
+      }
+
+      if (tick % 55 === 0) {
+        var laneC = Math.floor(Math.random() * 3);
+        var laneXC = roadLeft + (roadW / 6) + laneC * (roadW / 3);
+        coins.push({ x: laneXC, y: -40 });
+      }
+
+      for (var i = coins.length - 1; i >= 0; i--) {
+        var c = coins[i];
+        c.y += raceSpeed;
+        ctx.fillStyle = '#ffd700';
+        ctx.beginPath(); ctx.arc(c.x, c.y, 12, 0, Math.PI * 2); ctx.fill();
+
+        if (Math.abs(c.x - playerX) < 32 && Math.abs(c.y - carY) < 45) {
+          score += 50;
+          floatingTexts.push({ text: '+50', x: c.x, y: c.y, life: 30 });
+          coins.splice(i, 1);
+        } else if (c.y > canvas.height + 30) coins.splice(i, 1);
+      }
+
+      for (var i = traffic.length - 1; i >= 0; i--) {
+        var t = traffic[i];
+        t.y += t.speed;
+        drawCar(t.x, t.y, t.color, false);
+
+        if (invuln === 0 && Math.abs(t.x - playerX) < 38 && Math.abs(t.y - carY) < 68) {
+          traffic.splice(i, 1); lives--; invuln = 55;
+          if (lives <= 0) { lives = 0; triggerGameOver('АВАРИЯ!'); }
+        } else if (t.y > canvas.height + 90) traffic.splice(i, 1);
+      }
+
+      drawCar(playerX, carY, '#00e5ff', true);
+    }
+  }
+
+  function updateSnake() {
+    ctx.fillStyle = '#0c1812';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (!isGameOver) {
+      tick++;
+      if (tick % 7 === 0) {
+        snakeDir = nextDir;
+        var head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
+
+        if (head.x < 0) head.x = cols - 1;
+        if (head.x >= cols) head.x = 0;
+        if (head.y < 2) head.y = rows - 1;
+        if (head.y >= rows) head.y = 2;
+
+        for (var i = 0; i < snake.length; i++) {
+          if (snake[i].x === head.x && snake[i].y === head.y) {
+            lives = 0;
+            triggerGameOver('ЗМЕЙКА ВРЕЗАЛАСЬ!');
+            return;
+          }
+        }
+
+        snake.unshift(head);
+        if (head.x === apple.x && head.y === apple.y) {
+          score += 20;
+          spawnApple();
+        } else {
+          snake.pop();
+        }
+      }
+    }
+
+    // Яблоко
+    ctx.fillStyle = '#ff3366';
+    ctx.beginPath();
+    ctx.arc(apple.x * gridSize + gridSize / 2, apple.y * gridSize + gridSize / 2, gridSize / 2 - 2, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Змейка
+    for (var i = 0; i < snake.length; i++) {
+      ctx.fillStyle = i === 0 ? '#4ade80' : '#16a34a';
+      ctx.fillRect(snake[i].x * gridSize + 1, snake[i].y * gridSize + 1, gridSize - 2, gridSize - 2);
+    }
+  }
+
+  function updateCatch() {
+    ctx.fillStyle = '#15122b';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    var basketY = canvas.height - 80;
+
+    if (!isGameOver) {
+      if (invuln > 0) invuln--;
+      tick++;
+      if (tick % 24 === 0) {
+        var isBomb = Math.random() < 0.28;
+        fallingItems.push({
+          x: 25 + Math.random() * (canvas.width - 50),
+          y: -25,
+          speed: 4 + Math.random() * 4,
+          bomb: isBomb
+        });
+      }
+
+      for (var i = fallingItems.length - 1; i >= 0; i--) {
+        var item = fallingItems[i];
+        item.y += item.speed;
+
+        if (item.bomb) {
+          ctx.fillStyle = '#ef4444';
+          ctx.beginPath(); ctx.arc(item.x, item.y, 16, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffd700';
+          ctx.fillRect(item.x - 2, item.y - 22, 4, 7);
+        } else {
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(item.x, item.y, 14, 0, Math.PI * 2); ctx.fill();
+        }
+
+        if (Math.abs(item.x - playerX) < 42 && Math.abs(item.y - basketY) < 28) {
+          if (item.bomb) {
+            lives--; invuln = 45;
+            if (lives <= 0) { lives = 0; triggerGameOver('ПОЙМАНА БОМБА!'); }
+          } else {
+            score += 25;
+            checkBonusHeart(playerX, basketY - 30);
+            floatingTexts.push({ text: '+25', x: item.x, y: item.y, life: 25 });
+          }
+          fallingItems.splice(i, 1);
+        } else if (item.y > canvas.height + 30) {
+          fallingItems.splice(i, 1);
+        }
+      }
+    }
+
+    // Корзинка игрока
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(playerX - 38, basketY - 12, 76, 24);
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(playerX - 38, basketY - 12, 76, 24);
+  }
+
+  function updateFlappy() {
+    ctx.fillStyle = '#181030';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    var catX = 90;
+    var gap = 165;
+
+    if (!isGameOver) {
+      tick++;
+      flappyVel += 0.42;
+      flappyY += flappyVel;
+
+      if (tick % 95 === 0) {
+        var topH = 70 + Math.random() * (canvas.height - gap - 160);
+        pipes.push({ x: canvas.width + 40, topH: topH, passed: false });
+      }
+
+      if (flappyY < 20 || flappyY > canvas.height - 20) {
+        lives = 0;
+        triggerGameOver('КОТИК УПАЛ!');
+      }
+
+      for (var i = pipes.length - 1; i >= 0; i--) {
+        var p = pipes[i];
+        p.x -= 4.2;
+
+        ctx.fillStyle = '#a855f7';
+        ctx.fillRect(p.x, 0, 56, p.topH);
+        ctx.fillRect(p.x, p.topH + gap, 56, canvas.height - (p.topH + gap));
+
+        if (!p.passed && p.x + 56 < catX) {
+          p.passed = true;
+          score += 50;
+        }
+
+        if (catX + 18 > p.x && catX - 18 < p.x + 56) {
+          if (flappyY - 18 < p.topH || flappyY + 18 > p.topH + gap) {
+            lives = 0;
+            triggerGameOver('СТОЛКНОВЕНИЕ С ТРУБОЙ!');
+          }
+        }
+
+        if (p.x < -70) pipes.splice(i, 1);
+      }
+
+      drawCat(catX, flappyY);
+    }
+  }
+
+  function loop() {
+    if (currentMode === 'cat') updateCat();
+    else if (currentMode === 'race') updateRace();
+    else if (currentMode === 'snake') updateSnake();
+    else if (currentMode === 'catch') updateCatch();
+    else if (currentMode === 'flappy') updateFlappy();
+
+    if (currentMode) {
+      for (var i = particles.length - 1; i >= 0; i--) {
+        var p = particles[i];
+        p.x += p.vx; p.y += p.vy; p.life--;
+        ctx.fillStyle = p.color;
+        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
+        if (p.life <= 0) particles.splice(i, 1);
+      }
+
+      for (var i = floatingTexts.length - 1; i >= 0; i--) {
+        var ft = floatingTexts[i];
+        ft.y -= 1.2; ft.life--;
+        ctx.fillStyle = '#ff69b4';
+        ctx.font = 'bold 20px sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(ft.text, ft.x, ft.y);
+        ctx.textAlign = 'left';
+        if (ft.life <= 0) floatingTexts.splice(i, 1);
+      }
+
+      ctx.fillStyle = '#ffffff';
+      ctx.font = 'bold 18px sans-serif';
+      ctx.fillText('СЧЁТ: ' + score, 16, 34);
+
+      if (currentMode !== 'snake' && currentMode !== 'flappy') {
+        ctx.fillStyle = '#ff69b4';
+        ctx.textAlign = 'right';
+        var heartsDisplay = lives <= 6 ? '♥ '.repeat(lives).trim() : '♥ x' + lives;
+        ctx.fillText(heartsDisplay, canvas.width - 16, 34);
+        ctx.textAlign = 'left';
+      }
+    }
+
+    requestAnimationFrame(loop);
+  }
+
+  var urlParams = new URLSearchParams(window.location.search);
+  var initialGame = urlParams.get('game');
+  if (initialGame === 'cat' || initialGame === 'race' || initialGame === 'snake' || initialGame === 'catch' || initialGame === 'flappy') {
+    startGame(initialGame);
+  }
+
+  loop();
+</script>
+</body>
+</html>
 
