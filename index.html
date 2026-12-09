@@ -3,685 +3,1075 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>Arcade Hub — 5 игр</title>
+  <title>Premium Arcade</title>
+  <script src="https://telegram.org"></script>
   <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; }
-    body { background: #120c20; overflow: hidden; font-family: sans-serif; touch-action: none; color: #fff; }
-    canvas { display: block; width: 100vw; height: 100vh; }
-
-    #mainMenu {
-      position: fixed; inset: 0;
-      background: radial-gradient(circle at top, #241445, #120c20);
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding: 16px; z-index: 20; text-align: center;
+    :root {
+      --bg: #121318;
+      --surface: #1C1E26;
+      --surface-hover: #252833;
+      --border: rgba(255, 255, 255, 0.08);
+      --text-main: #F3F4F6;
+      --text-muted: #9CA3AF;
+      --accent: #3B82F6;
+      --coral: #F43F5E;
+      --amber: #F59E0B;
+      --emerald: #10B981;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      background: var(--bg);
+      color: var(--text-main);
+      font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Segoe UI', Roboto, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+    }
+    #appShell {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 480px;
+      margin: 0 auto;
+    }
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 18px;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      z-index: 10;
+    }
+    .user-pill { display: flex; align-items: center; gap: 10px; }
+    .avatar {
+      width: 36px; height: 36px; border-radius: 50%;
+      background: linear-gradient(135deg, #3B82F6, #6366F1);
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 700; font-size: 14px; color: #fff;
+    }
+    .user-info { display: flex; flex-direction: column; }
+    .user-name { font-size: 14px; font-weight: 600; }
+    .user-rank { font-size: 11px; color: var(--text-muted); }
+    .balance-pill {
+      display: flex; align-items: center; gap: 8px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 6px 12px; border-radius: 20px;
+      font-size: 14px; font-weight: 700;
+    }
+    .plus-btn {
+      width: 20px; height: 20px; border-radius: 50%;
+      background: var(--accent); color: #fff; border: none;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .tab-content {
+      flex: 1;
       overflow-y: auto;
+      padding: 16px 18px 86px;
+      display: none;
     }
-    #mainMenu h1 { font-size: 26px; margin-bottom: 6px; color: #ff69b4; }
-    #mainMenu p { font-size: 14px; color: #b8b0d0; margin-bottom: 18px; }
-
+    .tab-content.active { display: block; }
+    .section-title {
+      font-size: 13px; font-weight: 600; color: var(--text-muted);
+      text-transform: uppercase; letter-spacing: 0.8px;
+      margin: 18px 0 10px;
+    }
+    .section-title:first-child { margin-top: 0; }
+    .featured-card {
+      background: linear-gradient(145deg, #1E2436, #181A22);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      border-radius: 18px; padding: 18px;
+      display: flex; align-items: center; justify-content: space-between;
+      cursor: pointer; transition: transform 0.15s;
+    }
+    .featured-card:active { transform: scale(0.98); }
+    .badge {
+      display: inline-block; font-size: 11px; font-weight: 700;
+      padding: 3px 8px; border-radius: 6px;
+      background: rgba(59, 130, 246, 0.2); color: #60A5FA;
+      margin-bottom: 6px;
+    }
+    .featured-card h2 { font-size: 20px; margin-bottom: 4px; }
+    .featured-card p { font-size: 13px; color: var(--text-muted); }
+    .games-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
     .game-card {
-      width: 100%; max-width: 350px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 2px solid rgba(255, 105, 180, 0.55);
-      border-radius: 14px; padding: 12px 16px;
-      margin-bottom: 10px; cursor: pointer;
-      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px; padding: 16px;
+      cursor: pointer; transition: background 0.15s, transform 0.15s;
     }
-    .game-card:active { transform: scale(0.97); }
-    .game-card.c2 { border-color: rgba(0, 229, 255, 0.65); }
-    .game-card.c3 { border-color: rgba(74, 222, 128, 0.65); }
-    .game-card.c4 { border-color: rgba(250, 204, 21, 0.65); }
-    .game-card.c5 { border-color: rgba(192, 132, 252, 0.65); }
-    .game-card h2 { font-size: 18px; margin-bottom: 3px; pointer-events: none; }
-    .game-card span { font-size: 12px; color: #d0c8e8; pointer-events: none; }
-
-    #backMenuBtn {
-      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
-      background: rgba(255, 255, 255, 0.22); color: #fff;
-      border: 1px solid rgba(255, 255, 255, 0.4);
-      padding: 6px 16px; border-radius: 20px;
-      font-size: 13px; font-weight: bold; cursor: pointer;
-      display: none; z-index: 15;
+    .game-card:active { transform: scale(0.97); background: var(--surface-hover); }
+    .game-icon {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.05);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; margin-bottom: 12px;
     }
-
-    #gameOver {
+    .game-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+    .game-card span { font-size: 12px; color: var(--text-muted); display: block; }
+    .list-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px; padding: 14px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      margin-bottom: 10px;
+    }
+    .list-left { display: flex; align-items: center; gap: 12px; }
+    .list-icon {
+      width: 42px; height: 42px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.04);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px;
+    }
+    .list-info h4 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+    .list-info p { font-size: 12px; color: var(--text-muted); }
+    .action-btn {
+      background: var(--accent); color: #fff; border: none;
+      padding: 8px 14px; border-radius: 10px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+      white-space: nowrap;
+    }
+    .action-btn.stars { background: #2D263E; color: #C084FC; border: 1px solid rgba(192, 132, 252, 0.35); }
+    .action-btn.ad { background: rgba(16, 185, 129, 0.15); color: var(--emerald); border: 1px solid rgba(16, 185, 129, 0.35); }
+    .action-btn.done { background: rgba(255, 255, 255, 0.06); color: var(--text-muted); cursor: default; }
+    .streak-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 14px; }
+    .day-box {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px 6px; text-align: center;
+      font-size: 12px; cursor: pointer;
+    }
+    .day-box.claimed { border-color: var(--emerald); color: var(--emerald); }
+    .day-box b { display: block; font-size: 14px; margin-top: 4px; color: var(--text-main); }
+    .album-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .moment-card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 14px; overflow: hidden;
+    }
+    .moment-img {
+      width: 100%; height: 120px; object-fit: cover;
+      background: #252833; display: flex; align-items: center; justify-content: center;
+      font-size: 36px;
+    }
+    .moment-meta { padding: 10px; font-size: 12px; }
+    .moment-meta b { display: block; margin-bottom: 2px; }
+    .moment-meta span { color: var(--text-muted); font-size: 11px; }
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      max-width: 480px; margin: 0 auto;
+      background: rgba(24, 26, 34, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around;
+      padding: 8px 4px 12px; z-index: 20;
+    }
+    .nav-btn {
+      background: none; border: none; color: var(--text-muted);
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      font-size: 11px; font-weight: 500; cursor: pointer; flex: 1;
+    }
+    .nav-btn.active { color: var(--accent); }
+    .nav-icon { font-size: 19px; }
+    #gameScreen {
+      position: fixed; inset: 0; background: var(--bg);
+      display: none; z-index: 30; touch-action: none;
+    }
+    canvas { display: block; width: 100vw; height: 100vh; }
+    .game-hud {
+      position: fixed; top: 14px; left: 16px; right: 16px;
+      display: flex; align-items: center; justify-content: space-between;
+      z-index: 35; pointer-events: none;
+    }
+    .hud-pill {
+      background: rgba(28, 30, 38, 0.85);
+      border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 12px;
+      font-size: 14px; font-weight: 700;
+    }
+    .exit-btn {
+      pointer-events: auto;
+      background: rgba(28, 30, 38, 0.9); color: var(--text-main);
+      border: 1px solid var(--border);
+      padding: 6px 14px; border-radius: 12px;
+      font-size: 13px; font-weight: 600; cursor: pointer;
+    }
+    #momentToast {
+      position: fixed; top: 64px; right: 16px;
+      width: 140px; background: var(--surface);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 12px; padding: 8px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transform: translateX(180px); transition: transform 0.3s ease;
+      z-index: 40; pointer-events: none; text-align: center;
+    }
+    #momentToast.show { transform: translateX(0); }
+    #momentToastThumb {
+      width: 100%; height: 75px; border-radius: 8px;
+      background: #252833; display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin-bottom: 6px; object-fit: cover;
+    }
+    #momentToastLabel { font-size: 11px; font-weight: 600; color: var(--text-main); }
+    #reviveModal {
       position: fixed; inset: 0;
-      background: rgba(18, 12, 32, 0.9);
+      background: rgba(18, 19, 24, 0.88);
+      backdrop-filter: blur(8px);
       display: none; flex-direction: column;
       align-items: center; justify-content: center;
-      text-align: center; z-index: 25;
+      padding: 24px; z-index: 50; text-align: center;
     }
-    #gameOver h1 { color: #ff69b4; font-size: 30px; margin-bottom: 10px; }
-    #gameOver p { font-size: 18px; color: #ffb6c1; margin-bottom: 22px; }
-    .btn {
-      background: #ff69b4; color: #fff; border: none;
-      padding: 12px 26px; font-size: 16px; font-weight: bold;
-      border-radius: 12px; cursor: pointer; margin: 6px;
+    .modal-box {
+      width: 100%; max-width: 340px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 20px; padding: 24px;
     }
-    .btn.secondary { background: #3b2d63; }
+    .modal-box h2 { font-size: 22px; margin-bottom: 6px; }
+    .modal-box p { font-size: 14px; color: var(--text-muted); margin-bottom: 20px; }
+    .modal-btn {
+      width: 100%; padding: 13px; border-radius: 12px; border: none;
+      font-size: 14px; font-weight: 600; cursor: pointer; margin-bottom: 10px;
+    }
+    .modal-btn.ad { background: var(--emerald); color: #fff; }
+    .modal-btn.stars { background: #7C3AED; color: #fff; }
+    .modal-btn.restart { background: var(--accent); color: #fff; }
+    .modal-btn.ghost { background: transparent; color: var(--text-muted); border: 1px solid var(--border); margin-bottom: 0; }
   </style>
 </head>
 <body>
 
-<div id="mainMenu">
-  <h1>ИГРОВОЙ ЦЕНТР (5 ИГР)</h1>
-  <p>Нажми на любую карточку, чтобы начать</p>
-
-  <div class="game-card" id="btnCat">
-    <h2>1. Космо-котик</h2>
-    <span>Сбивай розовые метеориты (+1 жизнь каждые 1000 очков)</span>
+<div id="appShell">
+  <div class="top-bar">
+    <div class="user-pill">
+      <div class="avatar" id="userAvatar">P</div>
+      <div class="user-info">
+        <span class="user-name" id="userName">Игрок</span>
+        <span class="user-rank" id="activeSkinLabel">Облик: Классический</span>
+      </div>
+    </div>
+    <div class="balance-pill">
+      <span>💎 <span id="coinBalance">0</span></span>
+      <button class="plus-btn" onclick="switchTab('shop')">+</button>
+    </div>
   </div>
 
-  <div class="game-card c2" id="btnRace">
-    <h2>2. Неоновые гонки</h2>
-    <span>Обгоняй машины на трассе и собирай золотые монеты</span>
+  <!-- Вкладка 1: Игры -->
+  <div class="tab-content active" id="tab-games">
+    <div class="section-title">Игра дня • Бонус x2</div>
+    <div class="featured-card" onclick="launchGame('cat')">
+      <div>
+        <span class="badge">X2 МОНЕТЫ</span>
+        <h2>Космо-котик</h2>
+        <p>Сбивай метеориты • +1 ♥ за каждую 1000 очков</p>
+      </div>
+      <div style="font-size: 42px;">🐱</div>
+    </div>
+
+    <div class="section-title">Все аркады</div>
+    <div class="games-grid">
+      <div class="game-card" onclick="launchGame('race')">
+        <div class="game-icon">🏎️</div>
+        <h3>Трасса</h3>
+        <span>Обгон и нитро x2</span>
+      </div>
+      <div class="game-card" onclick="launchGame('snake')">
+        <div class="game-icon">🐍</div>
+        <h3>Змейка</h3>
+        <span>Классика и сферы</span>
+      </div>
+      <div class="game-card" onclick="launchGame('catch')">
+        <div class="game-icon">✨</div>
+        <h3>Ловец</h3>
+        <span>Звёзды и замедление</span>
+      </div>
+      <div class="game-card" onclick="launchGame('flappy')">
+        <div class="game-icon">🚀</div>
+        <h3>Прыжок</h3>
+        <span>Полёт сквозь врата</span>
+      </div>
+    </div>
   </div>
 
-  <div class="game-card c3" id="btnSnake">
-    <h2>3. Классическая Змейка</h2>
-    <span>Собирай яблоки, расти и не врезайся в себя (свайпы / стрелки)</span>
+  <!-- Вкладка 2: Магазин (Stars + Реклама) -->
+  <div class="tab-content" id="tab-shop">
+    <div class="section-title">Бесплатные бонусы</div>
+    <div class="list-card">
+      <div class="list-left">
+        <div class="list-icon">🎬</div>
+        <div class="list-info">
+          <h4>Сундук за просмотр</h4>
+          <p>+150 💎 на баланс мгновенно</p>
+        </div>
+      </div>
+      <button class="action-btn ad" onclick="watchRewardedAd('shop')">Смотреть</button>
+    </div>
+
+    <div class="section-title">Пополнение через Telegram Stars</div>
+    <div class="list-card">
+      <div class="list-left">
+        <div class="list-icon">⭐</div>
+        <div class="list-info">
+          <h4>Набор 500 💎</h4>
+          <p>Для покупки редких обликов</p>
+        </div>
+      </div>
+      <button class="action-btn stars" onclick="buyWithStars(25, 'pack_500')">25 Stars</button>
+    </div>
+
+    <div class="section-title">Облики котика</div>
+    <div id="skinsContainer"></div>
   </div>
 
-  <div class="game-card c4" id="btnCatch">
-    <h2>4. Ловец звёзд и рыбок</h2>
-    <span>Лови падающие звёзды и золотых рыбок, уворачивайся от бомб</span>
+  <!-- Вкладка 3: Бонусы и Друзья -->
+  <div class="tab-content" id="tab-earn">
+    <div class="section-title">Ежедневная награда</div>
+    <div class="streak-grid" id="dailyGrid"></div>
+
+    <div class="section-title">Пригласить друзей (+15% доход)</div>
+    <div class="list-card">
+      <div class="list-left">
+        <div class="list-icon">👥</div>
+        <div class="list-info">
+          <h4>Реферальная ссылка</h4>
+          <p>+250 💎 за каждого друга</p>
+        </div>
+      </div>
+      <button class="action-btn" onclick="inviteFriend()">Пригласить</button>
+    </div>
+
+    <div class="section-title">Партнёрские задания</div>
+    <div class="list-card">
+      <div class="list-left">
+        <div class="list-icon">📢</div>
+        <div class="list-info">
+          <h4>Подписка на канал новостей</h4>
+          <p>Награда: +300 💎</p>
+        </div>
+      </div>
+      <button class="action-btn" id="task1Btn" onclick="completeTask('task1Btn', 300)">Выполнить</button>
+    </div>
   </div>
 
-  <div class="game-card c5" id="btnFlappy">
-    <h2>5. Флэппи-котик</h2>
-    <span>Нажимай на экран, чтобы пролетать между неоновыми трубами</span>
+  <!-- Вкладка 4: Топ игроков -->
+  <div class="tab-content" id="tab-top">
+    <div class="section-title">Топ игроков недели</div>
+    <div id="leaderboardList"></div>
+  </div>
+
+  <!-- Вкладка 5: Альбом (отключаемый модуль) -->
+  <div class="tab-content" id="tab-album">
+    <div class="section-title">Пойманные игровые моменты</div>
+    <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 14px;">
+      Во время игры периодически срабатывает камера и сохраняет редкие кадры сюда.
+    </p>
+    <div class="album-grid" id="albumGrid"></div>
+  </div>
+
+  <!-- Нижнее меню навигации -->
+  <div class="bottom-nav">
+    <button class="nav-btn active" data-tab="games" onclick="switchTab('games')">
+      <span class="nav-icon">🎮</span><span>Игры</span>
+    </button>
+    <button class="nav-btn" data-tab="shop" onclick="switchTab('shop')">
+      <span class="nav-icon">🛍️</span><span>Магазин</span>
+    </button>
+    <button class="nav-btn" data-tab="earn" onclick="switchTab('earn')">
+      <span class="nav-icon">🎁</span><span>Бонусы</span>
+    </button>
+    <button class="nav-btn" data-tab="top" onclick="switchTab('top')">
+      <span class="nav-icon">🏆</span><span>Топ</span>
+    </button>
+    <button class="nav-btn" id="navAlbumBtn" data-tab="album" onclick="switchTab('album')">
+      <span class="nav-icon">📸</span><span>Альбом</span>
+    </button>
   </div>
 </div>
 
-<button id="backMenuBtn">Меню</button>
-<canvas id="game"></canvas>
+<!-- Игровой экран -->
+<div id="gameScreen">
+  <div class="game-hud">
+    <div class="hud-pill" id="hudScore">0</div>
+    <button class="exit-btn" onclick="exitGame()">Пауза / Меню</button>
+    <div class="hud-pill" id="hudLives" style="color: var(--coral);">♥♥♥</div>
+  </div>
 
-<div id="gameOver">
-  <h1 id="overTitle">ИГРА ОКОНЧЕНА</h1>
-  <p id="finalScore">Итоговый счёт: 0</p>
-  <button class="btn" id="restartBtn">ИГРАТЬ СНОВА</button>
-  <button class="btn secondary" id="menuFromOverBtn">ВЫБРАТЬ ДРУГУЮ ИГРУ</button>
+  <div id="momentToast">
+    <div id="momentToastThumb">📸</div>
+    <div id="momentToastLabel">Кадр сохранён!</div>
+  </div>
+
+  <canvas id="gameCanvas"></canvas>
+
+  <div id="reviveModal">
+    <div class="modal-box">
+      <h2 id="modalTitle">Забег окончен</h2>
+      <p id="modalSub">Счёт: 0 • Заработано: +0 💎</p>
+      <button class="modal-btn ad" id="reviveAdBtn" onclick="watchRewardedAd('revive')">Продолжить за рекламу (+1 ♥)</button>
+      <button class="modal-btn stars" id="reviveStarsBtn" onclick="buyWithStars(5, 'revive')">Воскреснуть за 5 Stars (3 ♥)</button>
+      <button class="modal-btn restart" onclick="restartCurrentGame()">Начать заново</button>
+      <button class="modal-btn ghost" onclick="exitGame()">В главное меню</button>
+    </div>
+  </div>
 </div>
-
 <script>
-  var canvas = document.getElementById('game');
-  var ctx = canvas.getContext('2d');
-  var mainMenu = document.getElementById('mainMenu');
-  var backMenuBtn = document.getElementById('backMenuBtn');
-  var gameOverScreen = document.getElementById('gameOver');
-  var overTitle = document.getElementById('overTitle');
-  var finalScoreText = document.getElementById('finalScore');
+  // ГЛАВНЫЙ РУБИЛЬНИК ВНЕЗАПНЫХ ФОТО (поставь false, чтобы скрыть альбом и отключить фото)
+  const ENABLE_RANDOM_PHOTOS = true;
 
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  }
-  window.addEventListener('resize', resize);
-  resize();
-
-  var currentMode = null;
-  var isGameOver = false;
-  var score = 0;
-  var lives = 3;
-  var nextHeartScore = 1000;
-  var invuln = 0;
-  var playerX = canvas.width / 2;
-  var tick = 0;
-
-  var stars = [];
-  for (var i = 0; i < 55; i++) {
-    stars.push({ x: Math.random() * canvas.width, y: Math.random() * canvas.height, speed: 2 + Math.random() * 4 });
+  const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    if (tg.setHeaderColor) tg.setHeaderColor('#121318');
   }
 
-  var bullets = [], enemies = [], particles = [], floatingTexts = [];
-  var shootCooldown = 0;
-
-  var traffic = [], coins = [], roadOffset = 0, raceSpeed = 7;
-
-  var snake = [], snakeDir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, apple = { x: 10, y: 10 }, gridSize = 20, cols = 20, rows = 20;
-  var touchStartX = 0, touchStartY = 0;
-
-  var fallingItems = [];
-
-  var flappyY = 250, flappyVel = 0, pipes = [];
-
-  function triggerGameOver(titleText) {
-    isGameOver = true;
-    overTitle.textContent = titleText;
-    finalScoreText.textContent = 'Итоговый счёт: ' + score;
-    gameOverScreen.style.display = 'flex';
+  function haptic(type) {
+    try {
+      if (tg && tg.HapticFeedback) {
+        if (type === 'light') tg.HapticFeedback.impactOccurred('light');
+        else if (type === 'heavy') tg.HapticFeedback.impactOccurred('heavy');
+        else if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+      }
+    } catch (e) {}
   }
 
-  function openMenu() {
-    currentMode = null;
-    isGameOver = false;
-    gameOverScreen.style.display = 'none';
-    backMenuBtn.style.display = 'none';
-    mainMenu.style.display = 'flex';
+  const defaultState = {
+    coins: 120,
+    bestScore: 0,
+    activeSkin: 'classic',
+    ownedSkins: ['classic'],
+    dailyClaimed: [],
+    completedTasks: [],
+    moments: []
+  };
+
+  let state = Object.assign({}, defaultState, JSON.parse(localStorage.getItem('premium_arcade_v1') || '{}'));
+  function saveState() {
+    localStorage.setItem('premium_arcade_v1', JSON.stringify(state));
+    updateHeaderUI();
   }
 
-  function startGame(mode) {
-    currentMode = mode;
-    mainMenu.style.display = 'none';
-    gameOverScreen.style.display = 'none';
-    backMenuBtn.style.display = 'block';
+  const tgUser = tg && tg.initDataUnsafe && tg.initDataUnsafe.user ? tg.initDataUnsafe.user : null;
+  const userName = tgUser ? tgUser.first_name : 'Игрок';
+  document.getElementById('userName').textContent = userName;
+  document.getElementById('userAvatar').textContent = userName.charAt(0).toUpperCase();
 
-    score = 0;
-    lives = 3;
-    nextHeartScore = 1000;
-    invuln = 0;
-    isGameOver = false;
-    tick = 0;
-    playerX = canvas.width / 2;
+  const SKINS = [
+    { id: 'classic', name: 'Классический белый', fur: '#F3F4F6', ear: '#F43F5E', eye: '#3B82F6', price: 0, currency: 'coins' },
+    { id: 'graphite', name: 'Графитовый шторм', fur: '#4B5563', ear: '#F59E0B', eye: '#10B981', price: 300, currency: 'coins' },
+    { id: 'cream', name: 'Крем-брюле', fur: '#FDE68A', ear: '#FB7185', eye: '#6366F1', price: 650, currency: 'coins' },
+    { id: 'royal', name: 'Королевский VIP', fur: '#FFFFFF', ear: '#A855F7', eye: '#F59E0B', price: 35, currency: 'stars', crown: true }
+  ];
 
-    bullets.length = 0;
-    enemies.length = 0;
-    particles.length = 0;
-    floatingTexts.length = 0;
-    traffic.length = 0;
-    coins.length = 0;
-    fallingItems.length = 0;
-    pipes.length = 0;
-    raceSpeed = 7;
+  function updateHeaderUI() {
+    document.getElementById('coinBalance').textContent = state.coins;
+    const currentSkin = SKINS.find(s => s.id === state.activeSkin) || SKINS[0];
+    document.getElementById('activeSkinLabel').textContent = 'Облик: ' + currentSkin.name;
+    renderShop();
+    renderDaily();
+    renderLeaderboard();
+    if (ENABLE_RANDOM_PHOTOS) renderAlbum();
+  }
 
-    if (mode === 'snake') {
-      cols = Math.floor(canvas.width / gridSize);
-      rows = Math.floor(canvas.height / gridSize);
-      var sx = Math.floor(cols / 2);
-      var sy = Math.floor(rows / 2);
-      snake = [{ x: sx, y: sy }, { x: sx - 1, y: sy }, { x: sx - 2, y: sy }];
-      snakeDir = { x: 1, y: 0 };
-      nextDir = { x: 1, y: 0 };
-      spawnApple();
-    } else if (mode === 'flappy') {
-      flappyY = canvas.height / 2;
-      flappyVel = 0;
+  function switchTab(tabName) {
+    haptic('light');
+    document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+    document.getElementById('tab-' + tabName).classList.add('active');
+    const navBtn = document.querySelector('.nav-btn[data-tab="' + tabName + '"]');
+    if (navBtn) navBtn.classList.add('active');
+  }
+
+  function renderShop() {
+    const container = document.getElementById('skinsContainer');
+    container.innerHTML = '';
+    SKINS.forEach(skin => {
+      const owned = state.ownedSkins.includes(skin.id);
+      const active = state.activeSkin === skin.id;
+      let btnHtml = '';
+      if (active) {
+        btnHtml = '<button class="action-btn done">Выбран</button>';
+      } else if (owned) {
+        btnHtml = '<button class="action-btn" onclick="selectSkin(\'' + skin.id + '\')">Надеть</button>';
+      } else if (skin.currency === 'stars') {
+        btnHtml = '<button class="action-btn stars" onclick="buyWithStars(' + skin.price + ', \'skin_' + skin.id + '\')">' + skin.price + ' Stars</button>';
+      } else {
+        btnHtml = '<button class="action-btn" onclick="buySkinCoins(\'' + skin.id + '\', ' + skin.price + ')">' + skin.price + ' 💎</button>';
+      }
+
+      container.innerHTML +=
+        '<div class="list-card">' +
+          '<div class="list-left">' +
+            '<div class="list-icon" style="color:' + skin.ear + ';">🐱</div>' +
+            '<div class="list-info">' +
+              '<h4>' + skin.name + '</h4>' +
+              '<p>' + (skin.currency === 'stars' ? 'Эксклюзив за Telegram Stars' : 'Доступен за игровые монеты') + '</p>' +
+            '</div>' +
+          '</div>' +
+          btnHtml +
+        '</div>';
+    });
+  }
+
+  function buySkinCoins(id, price) {
+    if (state.coins >= price) {
+      state.coins -= price;
+      state.ownedSkins.push(id);
+      state.activeSkin = id;
+      haptic('success');
+      saveState();
+    } else {
+      alert('Недостаточно монет! Посмотри сундук за рекламу или сыграй ещё раунд.');
     }
   }
 
-  function spawnApple() {
-    apple.x = 1 + Math.floor(Math.random() * Math.max(5, cols - 2));
-    apple.y = 3 + Math.floor(Math.random() * Math.max(5, rows - 4));
+  function selectSkin(id) {
+    state.activeSkin = id;
+    haptic('light');
+    saveState();
   }
 
-  document.getElementById('btnCat').onclick = function() { startGame('cat'); };
-  document.getElementById('btnRace').onclick = function() { startGame('race'); };
-  document.getElementById('btnSnake').onclick = function() { startGame('snake'); };
-  document.getElementById('btnCatch').onclick = function() { startGame('catch'); };
-  document.getElementById('btnFlappy').onclick = function() { startGame('flappy'); };
-  document.getElementById('backMenuBtn').onclick = openMenu;
-  document.getElementById('menuFromOverBtn').onclick = openMenu;
-  document.getElementById('restartBtn').onclick = function() { if (currentMode) startGame(currentMode); };
+  function renderDaily() {
+    const grid = document.getElementById('dailyGrid');
+    grid.innerHTML = '';
+    const rewards = new Array(50, 100, 150, 200, 300, 400, 500, 750);
 
-  function setHorizontalPos(clientX) {
-    if (isGameOver || !currentMode) return;
-    if (currentMode === 'cat' || currentMode === 'catch') {
-      playerX = Math.max(35, Math.min(canvas.width - 35, clientX));
-    } else if (currentMode === 'race') {
-      var roadW = Math.min(340, canvas.width - 30);
-      var roadLeft = (canvas.width - roadW) / 2;
-      playerX = Math.max(roadLeft + 26, Math.min(roadLeft + roadW - 26, clientX));
-    }
+    rewards.forEach((amt, idx) => {
+      const day = idx + 1;
+      const claimed = state.dailyClaimed.includes(day);
+      grid.innerHTML +=
+        '<div class="day-box ' + (claimed ? 'claimed' : '') + '" onclick="claimDaily(' + day + ', ' + amt + ')">' +
+          'День ' + day +
+          '<b>' + (claimed ? '✓' : '+' + amt + ' 💎') + '</b>' +
+        '</div>';
+    });
   }
 
-  window.addEventListener('mousemove', function(e) { setHorizontalPos(e.clientX); });
-
-  window.addEventListener('mousedown', function() {
-    if (currentMode === 'flappy' && !isGameOver) { flappyVel = -7.5; }
-  });
-
-  window.addEventListener('touchstart', function(e) {
-    if (e.touches.length > 0) {
-      touchStartX = e.touches[0].clientX;
-      touchStartY = e.touches[0].clientY;
-      setHorizontalPos(touchStartX);
-      if (currentMode === 'flappy' && !isGameOver) { flappyVel = -7.5; }
-    }
-  }, { passive: true });
-
-  window.addEventListener('touchmove', function(e) {
-    if (e.touches.length > 0) {
-      var cx = e.touches[0].clientX;
-      var cy = e.touches[0].clientY;
-      setHorizontalPos(cx);
-
-      if (currentMode === 'snake' && !isGameOver) {
-        var dx = cx - touchStartX;
-        var dy = cy - touchStartY;
-        if (Math.abs(dx) > 25 || Math.abs(dy) > 25) {
-          if (Math.abs(dx) > Math.abs(dy)) {
-            if (dx > 0 && snakeDir.x !== -1) nextDir = { x: 1, y: 0 };
-            else if (dx < 0 && snakeDir.x !== 1) nextDir = { x: -1, y: 0 };
-          } else {
-            if (dy > 0 && snakeDir.y !== -1) nextDir = { x: 0, y: 1 };
-            else if (dy < 0 && snakeDir.y !== 1) nextDir = { x: 0, y: -1 };
-          }
-          touchStartX = cx;
-          touchStartY = cy;
-        }
-      }
-    }
-  }, { passive: true });
-
-  window.addEventListener('keydown', function(e) {
-    if (currentMode === 'snake' && !isGameOver) {
-      if (e.key === 'ArrowUp' && snakeDir.y !== 1) nextDir = { x: 0, y: -1 };
-      if (e.key === 'ArrowDown' && snakeDir.y !== -1) nextDir = { x: 0, y: 1 };
-      if (e.key === 'ArrowLeft' && snakeDir.x !== 1) nextDir = { x: -1, y: 0 };
-      if (e.key === 'ArrowRight' && snakeDir.x !== -1) nextDir = { x: 1, y: 0 };
-    } else if (currentMode === 'flappy' && !isGameOver && e.code === 'Space') {
-      flappyVel = -7.5;
-    }
-  });
-
-  function drawCat(cx, cy) {
-    if (invuln > 0 && Math.floor(invuln / 4) % 2 === 0) return;
-    var fur = invuln > 0 ? '#ffb6c1' : '#ffffff';
-
-    ctx.fillStyle = fur;
-    ctx.beginPath(); ctx.moveTo(cx - 24, cy - 8); ctx.lineTo(cx - 22, cy - 34); ctx.lineTo(cx - 6, cy - 18); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx + 24, cy - 8); ctx.lineTo(cx + 22, cy - 34); ctx.lineTo(cx + 6, cy - 18); ctx.fill();
-
-    ctx.fillStyle = '#ff69b4';
-    ctx.beginPath(); ctx.moveTo(cx - 20, cy - 11); ctx.lineTo(cx - 19, cy - 27); ctx.lineTo(cx - 9, cy - 17); ctx.fill();
-    ctx.beginPath(); ctx.moveTo(cx + 20, cy - 11); ctx.lineTo(cx + 19, cy - 27); ctx.lineTo(cx + 9, cy - 17); ctx.fill();
-
-    ctx.fillStyle = fur;
-    ctx.beginPath(); ctx.ellipse(cx, cy, 25, 22, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#00bfff';
-    ctx.beginPath(); ctx.arc(cx - 9, cy - 4, 5, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.arc(cx + 9, cy - 4, 5, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#000000';
-    ctx.beginPath(); ctx.ellipse(cx - 9, cy - 4, 2, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-    ctx.beginPath(); ctx.ellipse(cx + 9, cy - 4, 2, 3.5, 0, 0, Math.PI * 2); ctx.fill();
-
-    ctx.fillStyle = '#ff69b4';
-    ctx.beginPath(); ctx.moveTo(cx - 4, cy + 3); ctx.lineTo(cx + 4, cy + 3); ctx.lineTo(cx, cy + 8); ctx.fill();
-
-    ctx.strokeStyle = '#d3d3d3'; ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(cx - 16, cy + 4); ctx.lineTo(cx - 34, cy + 1);
-    ctx.moveTo(cx - 16, cy + 8); ctx.lineTo(cx - 34, cy + 10);
-    ctx.moveTo(cx + 16, cy + 4); ctx.lineTo(cx + 34, cy + 1);
-    ctx.moveTo(cx + 16, cy + 8); ctx.lineTo(cx + 34, cy + 10);
-    ctx.stroke();
+  function claimDaily(day, amt) {
+    if (state.dailyClaimed.includes(day)) return;
+    state.dailyClaimed.push(day);
+    state.coins += amt;
+    haptic('success');
+    saveState();
   }
 
-  function drawCar(cx, cy, color, isPlayer) {
-    if (isPlayer && invuln > 0 && Math.floor(invuln / 4) % 2 === 0) return;
-    var w = 44, h = 76;
-    var x = cx - w / 2, y = cy - h / 2;
-
-    ctx.fillStyle = '#111111';
-    ctx.fillRect(x - 4, y + 10, 6, 16);
-    ctx.fillRect(x + w - 2, y + 10, 6, 16);
-    ctx.fillRect(x - 4, y + h - 26, 6, 16);
-    ctx.fillRect(x + w - 2, y + h - 26, 6, 16);
-
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y, w, h);
-
-    ctx.fillStyle = '#161b33';
-    ctx.fillRect(x + 6, y + (isPlayer ? 16 : 42), w - 12, 16);
-
-    ctx.fillStyle = isPlayer ? '#00ffff' : '#ff3366';
-    var lightY = isPlayer ? y + 2 : y + h - 6;
-    ctx.fillRect(x + 6, lightY, 8, 4);
-    ctx.fillRect(x + w - 14, lightY, 8, 4);
+  function completeTask(btnId, reward) {
+    if (state.completedTasks.includes(btnId)) return;
+    state.completedTasks.push(btnId);
+    state.coins += reward;
+    const btn = document.getElementById(btnId);
+    btn.textContent = 'Получено';
+    btn.classList.add('done');
+    haptic('success');
+    saveState();
   }
 
-  function checkBonusHeart(x, y) {
-    if (score >= nextHeartScore) {
-      lives++;
-      nextHeartScore += 1000;
-      floatingTexts.push({ text: '+1 жизнь!', x: x, y: y, life: 50 });
-    }
+  function inviteFriend() {
+    const uid = tgUser ? tgUser.id : 'player';
+    const shareUrl = 'https://t.me' + encodeURIComponent('https://t.me_' + uid) +
+                     '&text=' + encodeURIComponent('Залетай в Premium Arcade! Попробуй побить мой рекорд 🐱🏎️');
+    if (tg && tg.openTelegramLink) tg.openTelegramLink(shareUrl);
+    else window.open(shareUrl, '_blank');
   }
 
-  function updateCat() {
-    ctx.fillStyle = '#120c20';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    var catY = canvas.height - 90;
+  function renderLeaderboard() {
+    const list = document.getElementById('leaderboardList');
+    const players = [
+      { name: 'Alexey_K', score: 4850 },
+      { name: 'Mila_Design', score: 3920 },
+      { name: 'Artem_Pro', score: 3100 },
+      { name: userName + ' (Вы)', score: state.bestScore, isMe: true },
+      { name: 'Kirill_99', score: 940 }
+    ].sort((a, b) => b.score - a.score);
 
-    ctx.fillStyle = '#ffffff';
-    for (var i = 0; i < stars.length; i++) {
-      var s = stars[i];
-      s.y += s.speed;
-      if (s.y > canvas.height) { s.y = 0; s.x = Math.random() * canvas.width; }
-      ctx.fillRect(s.x, s.y, 2, 2);
-    }
-
-    if (!isGameOver) {
-      if (invuln > 0) invuln--;
-      if (shootCooldown > 0) shootCooldown--;
-      if (shootCooldown === 0) {
-        bullets.push({ x: playerX, y: catY - 35 });
-        shootCooldown = 8;
-      }
-
-      tick++;
-      if (tick % 20 === 0) {
-        var size = 32 + Math.random() * 22;
-        enemies.push({ x: 20 + Math.random() * (canvas.width - 70), y: -50, size: size, speed: 4 + Math.random() * 4 });
-      }
-
-      ctx.fillStyle = '#00ffff';
-      for (var i = bullets.length - 1; i >= 0; i--) {
-        bullets[i].y -= 14;
-        ctx.fillRect(bullets[i].x - 3, bullets[i].y, 6, 18);
-        if (bullets[i].y < -20) bullets.splice(i, 1);
-      }
-
-      for (var i = enemies.length - 1; i >= 0; i--) {
-        var e = enemies[i];
-        e.y += e.speed;
-        var r = e.size / 2, cx = e.x + r, cy = e.y + r;
-
-        ctx.fillStyle = '#ff69b4'; ctx.strokeStyle = '#ffb6c1'; ctx.lineWidth = 2;
-        ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
-        ctx.fillStyle = '#ff1493';
-        ctx.beginPath(); ctx.arc(e.x + r * 0.8, e.y + r * 0.8, r * 0.35, 0, Math.PI * 2); ctx.fill();
-
-        var hit = false;
-        for (var j = bullets.length - 1; j >= 0; j--) {
-          var b = bullets[j];
-          if (b.x >= e.x - 4 && b.x <= e.x + e.size + 4 && b.y >= e.y && b.y <= e.y + e.size) {
-            for (var k = 0; k < 8; k++) {
-              particles.push({ x: cx, y: cy, vx: (Math.random() - 0.5) * 12, vy: (Math.random() - 0.5) * 12, life: 14, color: k % 2 === 0 ? '#ff69b4' : '#ffb6c1' });
-            }
-            bullets.splice(j, 1); enemies.splice(i, 1);
-            score += 10;
-            checkBonusHeart(playerX, catY - 45);
-            hit = true; break;
-          }
-        }
-
-        if (!hit) {
-          if (invuln === 0 && Math.hypot(cx - playerX, cy - catY) < r + 21) {
-            enemies.splice(i, 1); lives--; invuln = 55;
-            if (lives <= 0) { lives = 0; triggerGameOver('ИГРА ОКОНЧЕНА'); }
-          } else if (e.y > canvas.height + 50) enemies.splice(i, 1);
-        }
-      }
-      drawCat(playerX, catY);
-    }
+    list.innerHTML = '';
+    players.forEach((p, i) => {
+      const medal = i === 0 ? '🥇' : (i === 1 ? '🥈' : (i === 2 ? '🥉' : '#' + (i + 1)));
+      list.innerHTML +=
+        '<div class="list-card" style="' + (p.isMe ? 'border-color: var(--accent);' : '') + '">' +
+          '<div class="list-left">' +
+            '<div class="list-icon" style="font-size:15px; font-weight:700;">' + medal + '</div>' +
+            '<div class="list-info">' +
+              '<h4>' + p.name + '</h4>' +
+              '<p>Лучший результат</p>' +
+            '</div>' +
+          '</div>' +
+          '<div style="font-weight:700; color: var(--amber);">' + p.score + '</div>' +
+        '</div>';
+    });
   }
 
-  function updateRace() {
-    ctx.fillStyle = '#0d091a';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  // === [START: MOMENTS MODULE] ===
+  const SAMPLE_MOMENTS = [
+    { title: 'Удачный выстрел', emoji: '📸', bg: '#1E293B', imgUrl: '' },
+    { title: 'Опасный вираж', emoji: '⚡', bg: '#27272A', imgUrl: '' },
+    { title: 'Секретный кадр #3', emoji: '🐱', bg: '#312E81', imgUrl: '' },
+    { title: 'Режим берсерка', emoji: '🔥', bg: '#3F1D2E', imgUrl: '' }
+  ];
 
-    var roadW = Math.min(340, canvas.width - 30);
-    var roadLeft = (canvas.width - roadW) / 2;
-    var carY = canvas.height - 105;
-
-    ctx.fillStyle = '#1e1933';
-    ctx.fillRect(roadLeft, 0, roadW, canvas.height);
-
-    ctx.fillStyle = '#00e5ff';
-    ctx.fillRect(roadLeft - 4, 0, 4, canvas.height);
-    ctx.fillRect(roadLeft + roadW, 0, 4, canvas.height);
-
-    if (!isGameOver) roadOffset = (roadOffset + raceSpeed) % 60;
-    ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-    for (var y = -60 + roadOffset; y < canvas.height; y += 60) {
-      ctx.fillRect(roadLeft + roadW / 3 - 2, y, 4, 32);
-      ctx.fillRect(roadLeft + (roadW * 2) / 3 - 2, y, 4, 32);
-    }
-
-    if (!isGameOver) {
-      if (invuln > 0) invuln--;
-      tick++;
-      score += 1;
-      if (tick % 300 === 0 && raceSpeed < 16) raceSpeed += 0.7;
-      checkBonusHeart(playerX, carY - 50);
-
-      if (tick % 38 === 0) {
-        var lane = Math.floor(Math.random() * 3);
-        var laneX = roadLeft + (roadW / 6) + lane * (roadW / 3);
-        var colors = ['#ff69b4', '#ff9800', '#a855f7', '#ef4444'];
-        traffic.push({ x: laneX, y: -80, speed: raceSpeed * 0.65, color: colors[Math.floor(Math.random() * colors.length)] });
-      }
-
-      if (tick % 55 === 0) {
-        var laneC = Math.floor(Math.random() * 3);
-        var laneXC = roadLeft + (roadW / 6) + laneC * (roadW / 3);
-        coins.push({ x: laneXC, y: -40 });
-      }
-
-      for (var i = coins.length - 1; i >= 0; i--) {
-        var c = coins[i];
-        c.y += raceSpeed;
-        ctx.fillStyle = '#ffd700';
-        ctx.beginPath(); ctx.arc(c.x, c.y, 12, 0, Math.PI * 2); ctx.fill();
-
-        if (Math.abs(c.x - playerX) < 32 && Math.abs(c.y - carY) < 45) {
-          score += 50;
-          floatingTexts.push({ text: '+50', x: c.x, y: c.y, life: 30 });
-          coins.splice(i, 1);
-        } else if (c.y > canvas.height + 30) coins.splice(i, 1);
-      }
-
-      for (var i = traffic.length - 1; i >= 0; i--) {
-        var t = traffic[i];
-        t.y += t.speed;
-        drawCar(t.x, t.y, t.color, false);
-
-        if (invuln === 0 && Math.abs(t.x - playerX) < 38 && Math.abs(t.y - carY) < 68) {
-          traffic.splice(i, 1); lives--; invuln = 55;
-          if (lives <= 0) { lives = 0; triggerGameOver('АВАРИЯ!'); }
-        } else if (t.y > canvas.height + 90) traffic.splice(i, 1);
-      }
-
-      drawCar(playerX, carY, '#00e5ff', true);
-    }
+  if (!ENABLE_RANDOM_PHOTOS) {
+    document.getElementById('navAlbumBtn').style.display = 'none';
   }
 
-  function updateSnake() {
-    ctx.fillStyle = '#0c1812';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  function triggerRandomMoment(gameName) {
+    if (!ENABLE_RANDOM_PHOTOS) return;
+    const sample = SAMPLE_MOMENTS[Math.floor(Math.random() * SAMPLE_MOMENTS.length)];
+    const timeStr = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 
-    if (!isGameOver) {
-      tick++;
-      if (tick % 7 === 0) {
-        snakeDir = nextDir;
-        var head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
+    state.moments.unshift({
+      title: sample.title,
+      game: gameName,
+      time: timeStr,
+      emoji: sample.emoji,
+      bg: sample.bg,
+      imgUrl: sample.imgUrl
+    });
+    if (state.moments.length > 20) state.moments.pop();
+    saveState();
 
-        if (head.x < 0) head.x = cols - 1;
-        if (head.x >= cols) head.x = 0;
-        if (head.y < 2) head.y = rows - 1;
-        if (head.y >= rows) head.y = 2;
+    const toast = document.getElementById('momentToast');
+    const thumb = document.getElementById('momentToastThumb');
+    const label = document.getElementById('momentToastLabel');
 
-        for (var i = 0; i < snake.length; i++) {
-          if (snake[i].x === head.x && snake[i].y === head.y) {
-            lives = 0;
-            triggerGameOver('ЗМЕЙКА ВРЕЗАЛАСЬ!');
-            return;
-          }
-        }
-
-        snake.unshift(head);
-        if (head.x === apple.x && head.y === apple.y) {
-          score += 20;
-          spawnApple();
-        } else {
-          snake.pop();
-        }
-      }
+    if (sample.imgUrl) {
+      thumb.innerHTML = '<img src="' + sample.imgUrl + '" style="width:100%;height:100%;object-fit:cover;border-radius:8px;">';
+    } else {
+      thumb.style.background = sample.bg;
+      thumb.textContent = sample.emoji;
     }
+    label.textContent = sample.title;
 
-    // Яблоко
-    ctx.fillStyle = '#ff3366';
-    ctx.beginPath();
-    ctx.arc(apple.x * gridSize + gridSize / 2, apple.y * gridSize + gridSize / 2, gridSize / 2 - 2, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Змейка
-    for (var i = 0; i < snake.length; i++) {
-      ctx.fillStyle = i === 0 ? '#4ade80' : '#16a34a';
-      ctx.fillRect(snake[i].x * gridSize + 1, snake[i].y * gridSize + 1, gridSize - 2, gridSize - 2);
-    }
+    haptic('light');
+    toast.classList.add('show');
+    setTimeout(() => toast.classList.remove('show'), 2200);
   }
 
-  function updateCatch() {
-    ctx.fillStyle = '#15122b';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    var basketY = canvas.height - 80;
-
-    if (!isGameOver) {
-      if (invuln > 0) invuln--;
-      tick++;
-      if (tick % 24 === 0) {
-        var isBomb = Math.random() < 0.28;
-        fallingItems.push({
-          x: 25 + Math.random() * (canvas.width - 50),
-          y: -25,
-          speed: 4 + Math.random() * 4,
-          bomb: isBomb
-        });
-      }
-
-      for (var i = fallingItems.length - 1; i >= 0; i--) {
-        var item = fallingItems[i];
-        item.y += item.speed;
-
-        if (item.bomb) {
-          ctx.fillStyle = '#ef4444';
-          ctx.beginPath(); ctx.arc(item.x, item.y, 16, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = '#ffd700';
-          ctx.fillRect(item.x - 2, item.y - 22, 4, 7);
-        } else {
-          ctx.fillStyle = '#facc15';
-          ctx.beginPath(); ctx.arc(item.x, item.y, 14, 0, Math.PI * 2); ctx.fill();
-        }
-
-        if (Math.abs(item.x - playerX) < 42 && Math.abs(item.y - basketY) < 28) {
-          if (item.bomb) {
-            lives--; invuln = 45;
-            if (lives <= 0) { lives = 0; triggerGameOver('ПОЙМАНА БОМБА!'); }
-          } else {
-            score += 25;
-            checkBonusHeart(playerX, basketY - 30);
-            floatingTexts.push({ text: '+25', x: item.x, y: item.y, life: 25 });
-          }
-          fallingItems.splice(i, 1);
-        } else if (item.y > canvas.height + 30) {
-          fallingItems.splice(i, 1);
-        }
-      }
+  function renderAlbum() {
+    const grid = document.getElementById('albumGrid');
+    if (state.moments.length === 0) {
+      grid.innerHTML = '<p style="color:var(--text-muted); font-size:13px; grid-column:1/-1;">Пока нет сохранённых кадров. Сыграй в любую игру!</p>';
+      return;
     }
-
-    // Корзинка игрока
-    ctx.fillStyle = '#38bdf8';
-    ctx.fillRect(playerX - 38, basketY - 12, 76, 24);
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 2;
-    ctx.strokeRect(playerX - 38, basketY - 12, 76, 24);
+    grid.innerHTML = '';
+    state.moments.forEach(m => {
+      const media = m.imgUrl
+        ? '<img class="moment-img" src="' + m.imgUrl + '">'
+        : '<div class="moment-img" style="background:' + m.bg + ';">' + m.emoji + '</div>';
+      grid.innerHTML +=
+        '<div class="moment-card">' +
+          media +
+          '<div class="moment-meta">' +
+            '<b>' + m.title + '</b>' +
+            '<span>' + m.game + ' • ' + m.time + '</span>' +
+          '</div>' +
+        '</div>';
+    });
   }
+  // === [END: MOMENTS MODULE] ===
 
-  function updateFlappy() {
-    ctx.fillStyle = '#181030';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
+  function watchRewardedAd(context) {
+    haptic('light');
+    const btn = context === 'revive' ? document.getElementById('reviveAdBtn') : null;
+    if (btn) btn.textContent = 'Загрузка рекламы...';
 
-    var catX = 90;
-    var gap = 165;
-
-    if (!isGameOver) {
-      tick++;
-      flappyVel += 0.42;
-      flappyY += flappyVel;
-
-      if (tick % 95 === 0) {
-        var topH = 70 + Math.random() * (canvas.height - gap - 160);
-        pipes.push({ x: canvas.width + 40, topH: topH, passed: false });
-      }
-
-      if (flappyY < 20 || flappyY > canvas.height - 20) {
-        lives = 0;
-        triggerGameOver('КОТИК УПАЛ!');
-      }
-
-      for (var i = pipes.length - 1; i >= 0; i--) {
-        var p = pipes[i];
-        p.x -= 4.2;
-
-        ctx.fillStyle = '#a855f7';
-        ctx.fillRect(p.x, 0, 56, p.topH);
-        ctx.fillRect(p.x, p.topH + gap, 56, canvas.height - (p.topH + gap));
-
-        if (!p.passed && p.x + 56 < catX) {
-          p.passed = true;
-          score += 50;
-        }
-
-        if (catX + 18 > p.x && catX - 18 < p.x + 56) {
-          if (flappyY - 18 < p.topH || flappyY + 18 > p.topH + gap) {
-            lives = 0;
-            triggerGameOver('СТОЛКНОВЕНИЕ С ТРУБОЙ!');
-          }
-        }
-
-        if (p.x < -70) pipes.splice(i, 1);
-      }
-
-      drawCat(catX, flappyY);
-    }
-  }
-
-  function loop() {
-    if (currentMode === 'cat') updateCat();
-    else if (currentMode === 'race') updateRace();
-    else if (currentMode === 'snake') updateSnake();
-    else if (currentMode === 'catch') updateCatch();
-    else if (currentMode === 'flappy') updateFlappy();
-
-    if (currentMode) {
-      for (var i = particles.length - 1; i >= 0; i--) {
-        var p = particles[i];
-        p.x += p.vx; p.y += p.vy; p.life--;
-        ctx.fillStyle = p.color;
-        ctx.beginPath(); ctx.arc(p.x, p.y, 3, 0, Math.PI * 2); ctx.fill();
-        if (p.life <= 0) particles.splice(i, 1);
-      }
-
-      for (var i = floatingTexts.length - 1; i >= 0; i--) {
-        var ft = floatingTexts[i];
-        ft.y -= 1.2; ft.life--;
-        ctx.fillStyle = '#ff69b4';
-        ctx.font = 'bold 20px sans-serif';
-        ctx.textAlign = 'center';
-        ctx.fillText(ft.text, ft.x, ft.y);
-        ctx.textAlign = 'left';
-        if (ft.life <= 0) floatingTexts.splice(i, 1);
-      }
-
-      ctx.fillStyle = '#ffffff';
-      ctx.font = 'bold 18px sans-serif';
-      ctx.fillText('СЧЁТ: ' + score, 16, 34);
-
-      if (currentMode !== 'snake' && currentMode !== 'flappy') {
-        ctx.fillStyle = '#ff69b4';
-        ctx.textAlign = 'right';
-        var heartsDisplay = lives <= 6 ? '♥ '.repeat(lives).trim() : '♥ x' + lives;
-        ctx.fillText(heartsDisplay, canvas.width - 16, 34);
-        ctx.textAlign = 'left';
-      }
-    }
-
-    requestAnimationFrame(loop);
-  }
-
-  var urlParams = new URLSearchParams(window.location.search);
-  var initialGame = urlParams.get('game');
-  if (initialGame === 'cat' || initialGame === 'race' || initialGame === 'snake' || initialGame === 'catch' || initialGame === 'flappy') {
-    startGame(initialGame);
-  }
-
-  loop();
+    setTimeout(() => {
+      haptic('success');
+      if (context === 'shop') {
+        state.coins += 150;
+        saveState();
+        alert('Награда получена: +150 💎');
+} else if (context === 'revive') {
+if (btn) btn.textContent = 'Продолжить за рекламу (+1 ♥)';
+revivePlayer(1);
+}
+}, 1000);
+}
+function buyWithStars(amount, itemCode) {
+haptic('light');
+if (tg && tg.showPopup) {
+tg.showPopup({
+title: 'Оплата Telegram Stars',
+message: 'Списать ' + amount + ' Stars для активации бонуса?',
+buttons: [
+{ id: 'pay', type: 'default', text: 'Оплатить ' + amount + ' Stars' },
+{ id: 'cancel', type: 'cancel' }
+]
+}, function(btnId) {
+if (btnId === 'pay') applyStarsPurchase(itemCode);
+});
+} else {
+applyStarsPurchase(itemCode);
+}
+}
+function applyStarsPurchase(itemCode) {
+haptic('success');
+if (itemCode === 'pack_500') {
+state.coins += 500;
+} else if (itemCode.startsWith('skin_')) {
+const skinId = itemCode.replace('skin_', '');
+if (!state.ownedSkins.includes(skinId)) state.ownedSkins.push(skinId);
+state.activeSkin = skinId;
+} else if (itemCode === 'revive') {
+revivePlayer(3);
+}
+saveState();
+}
+const gameScreen = document.getElementById('gameScreen');
+const canvas = document.getElementById('gameCanvas');
+const ctx = canvas.getContext('2d');
+const hudScore = document.getElementById('hudScore');
+const hudLives = document.getElementById('hudLives');
+const reviveModal = document.getElementById('reviveModal');
+let activeGame = null;
+let score = 0;
+let lives = 3;
+let nextHeartScore = 1000;
+let invuln = 0;
+let isGameOver = false;
+let playerX = 0;
+let tick = 0;
+let isHolding = false;
+let nextMomentTick = 500;
+let bullets = [], enemies = [], floatingTexts = [];
+let traffic = [], coins = [], roadOffset = 0, raceSpeed = 7;
+let snake = [], snakeDir = { x: 1, y: 0 }, nextDir = { x: 1, y: 0 }, apple = { x: 10, y: 10 }, gridSize = 20, cols = 20, rows = 20;
+let fallingItems = [], slowTimer = 0;
+let flappyY = 250, flappyVel = 0, pipes = [];
+let touchStartX = 0, touchStartY = 0;
+function resizeCanvas() {
+canvas.width = window.innerWidth;
+canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+function launchGame(mode) {
+haptic('light');
+activeGame = mode;
+document.getElementById('appShell').style.display = 'none';
+gameScreen.style.display = 'block';
+reviveModal.style.display = 'none';
+resizeCanvas();
+resetGameVariables();
+}
+function resetGameVariables() {
+score = 0;
+lives = 3;
+nextHeartScore = 1000;
+invuln = 0;
+isGameOver = false;
+tick = 0;
+nextMomentTick = 360 + Math.floor(Math.random() * 300);
+playerX = canvas.width / 2;
+bullets = []; enemies = []; floatingTexts = [];
+traffic = []; coins = []; fallingItems = []; pipes = [];
+raceSpeed = 7; slowTimer = 0;
+hudLives.style.display = (activeGame === 'snake' || activeGame === 'flappy') ? 'none' : 'block';
+if (activeGame === 'snake') {
+cols = Math.floor(canvas.width / gridSize);
+rows = Math.floor(canvas.height / gridSize);
+const sx = Math.floor(cols / 2), sy = Math.floor(rows / 2);
+snake = [{ x: sx, y: sy }, { x: sx - 1, y: sy }, { x: sx - 2, y: sy }];
+snakeDir = { x: 1, y: 0 }; nextDir = { x: 1, y: 0 };
+apple = { x: Math.max(2, sx + 4), y: sy };
+} else if (activeGame === 'flappy') {
+flappyY = canvas.height / 2;
+flappyVel = 0;
+}
+}
+function restartCurrentGame() {
+reviveModal.style.display = 'none';
+resetGameVariables();
+}
+function revivePlayer(restoredLives) {
+reviveModal.style.display = 'none';
+isGameOver = false;
+lives = restoredLives;
+invuln = 90;
+enemies = [];
+traffic = [];
+fallingItems = [];
+if (activeGame === 'flappy') {
+flappyY = canvas.height / 2;
+flappyVel = -4;
+pipes = [];
+}
+}
+function exitGame() {
+activeGame = null;
+reviveModal.style.display = 'none';
+gameScreen.style.display = 'none';
+document.getElementById('appShell').style.display = 'flex';
+updateHeaderUI();
+}
+function onGameOver() {
+isGameOver = true;
+haptic('heavy');
+const mult = activeGame === 'cat' ? 2 : 1;
+const earnedCoins = Math.floor(score / 10) * mult;
+state.coins += earnedCoins;
+if (score > state.bestScore) state.bestScore = score;
+saveState();
+document.getElementById('modalSub').textContent = 'Счёт: ' + score + ' • Награда: +' + earnedCoins + ' 💎';
+const canRevive = (activeGame !== 'snake');
+document.getElementById('reviveAdBtn').style.display = canRevive ? 'block' : 'none';
+document.getElementById('reviveStarsBtn').style.display = canRevive ? 'block' : 'none';
+reviveModal.style.display = 'flex';
+}
+function handleMove(clientX) {
+if (!activeGame || isGameOver) return;
+if (activeGame === 'cat' || activeGame === 'catch') {
+playerX = Math.max(35, Math.min(canvas.width - 35, clientX));
+} else if (activeGame === 'race') {
+const roadW = Math.min(340, canvas.width - 30);
+const roadLeft = (canvas.width - roadW) / 2;
+playerX = Math.max(roadLeft + 26, Math.min(roadLeft + roadW - 26, clientX));
+}
+}
+window.addEventListener('mousemove', e => handleMove(e.clientX));
+window.addEventListener('mousedown', () => {
+isHolding = true;
+if (activeGame === 'flappy' && !isGameOver) flappyVel = -7.2;
+});
+window.addEventListener('mouseup', () => isHolding = false);
+window.addEventListener('touchstart', e => {
+isHolding = true;
+if (e.touches.length > 0) {
+touchStartX = e.touches[0].clientX;
+touchStartY = e.touches[0].clientY;
+handleMove(touchStartX);
+if (activeGame === 'flappy' && !isGameOver) flappyVel = -7.2;
+}
+}, { passive: true });
+window.addEventListener('touchend', () => isHolding = false);
+window.addEventListener('touchmove', e => {
+if (e.touches.length > 0) {
+const cx = e.touches[0].clientX, cy = e.touches[0].clientY;
+handleMove(cx);
+if (activeGame === 'snake' && !isGameOver) {
+const dx = cx - touchStartX, dy = cy - touchStartY;
+if (Math.abs(dx) > 22 || Math.abs(dy) > 22) {
+if (Math.abs(dx) > Math.abs(dy)) {
+if (dx > 0 && snakeDir.x !== -1) nextDir = { x: 1, y: 0 };
+else if (dx < 0 && snakeDir.x !== 1) nextDir = { x: -1, y: 0 };
+} else {
+if (dy > 0 && snakeDir.y !== -1) nextDir = { x: 0, y: 1 };
+else if (dy < 0 && snakeDir.y !== 1) nextDir = { x: 0, y: -1 };
+}
+touchStartX = cx; touchStartY = cy;
+}
+}
+}
+}, { passive: true });
+function drawCatCharacter(cx, cy) {
+if (invuln > 0 && Math.floor(invuln / 4) % 2 === 0) return;
+const skin = SKINS.find(s => s.id === state.activeSkin) || SKINS[0];
+ctx.fillStyle = skin.fur;
+ctx.beginPath(); ctx.moveTo(cx - 22, cy - 8); ctx.lineTo(cx - 20, cy - 32); ctx.lineTo(cx - 6, cy - 18); ctx.fill();
+ctx.beginPath(); ctx.moveTo(cx + 22, cy - 8); ctx.lineTo(cx + 20, cy - 32); ctx.lineTo(cx + 6, cy - 18); ctx.fill();
+ctx.fillStyle = skin.ear;
+ctx.beginPath(); ctx.moveTo(cx - 18, cy - 11); ctx.lineTo(cx - 17, cy - 25); ctx.lineTo(cx - 9, cy - 17); ctx.fill();
+ctx.beginPath(); ctx.moveTo(cx + 18, cy - 11); ctx.lineTo(cx + 17, cy - 25); ctx.lineTo(cx + 9, cy - 17); ctx.fill();
+ctx.fillStyle = skin.fur;
+ctx.beginPath(); ctx.ellipse(cx, cy, 24, 21, 0, 0, Math.PI * 2); ctx.fill();
+if (skin.crown) {
+ctx.fillStyle = '#F59E0B';
+ctx.beginPath();
+ctx.moveTo(cx - 10, cy - 22); ctx.lineTo(cx - 6, cy - 32); ctx.lineTo(cx, cy - 25);
+ctx.lineTo(cx + 6, cy - 32); ctx.lineTo(cx + 10, cy - 22);
+ctx.fill();
+}
+ctx.fillStyle = skin.eye;
+ctx.beginPath(); ctx.arc(cx - 9, cy - 4, 4.5, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(cx + 9, cy - 4, 4.5, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = '#121318';
+ctx.beginPath(); ctx.arc(cx - 9, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
+ctx.beginPath(); ctx.arc(cx + 9, cy - 4, 2, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = skin.ear;
+ctx.beginPath(); ctx.moveTo(cx - 3.5, cy + 3); ctx.lineTo(cx + 3.5, cy + 3); ctx.lineTo(cx, cy + 7); ctx.fill();
+}
+function addBonusHeartCheck(x, y) {
+if (score >= nextHeartScore) {
+lives++;
+nextHeartScore += 1000;
+haptic('success');
+floatingTexts.push({ text: '+1 ♥', x: x, y: y, life: 45, color: '#F43F5E' });
+}
+}
+function gameLoop() {
+if (activeGame) {
+ctx.fillStyle = '#121318';
+ctx.fillRect(0, 0, canvas.width, canvas.height);
+if (!isGameOver) {
+tick++;
+if (invuln > 0) invuln--;
+if (ENABLE_RANDOM_PHOTOS && tick === nextMomentTick) {
+const names = { cat: 'Космо-котик', race: 'Трасса', snake: 'Змейка', catch: 'Ловец', flappy: 'Прыжок' };
+triggerRandomMoment(names[activeGame] || 'Аркада');
+nextMomentTick = tick + 600 + Math.floor(Math.random() * 400);
+}
+}
+if (activeGame === 'cat') {
+const catY = canvas.height - 95;
+if (!isGameOver) {
+if (tick % 8 === 0) bullets.push({ x: playerX, y: catY - 32 });
+if (tick % 20 === 0) {
+enemies.push({ x: 24 + Math.random() * (canvas.width - 72), y: -45, size: 34 + Math.random() * 18, speed: 4.5 + Math.random() * 3.5 });
+}
+ctx.fillStyle = '#3B82F6';
+for (let i = bullets.length - 1; i >= 0; i--) {
+bullets[i].y -= 14;
+ctx.fillRect(bullets[i].x - 2.5, bullets[i].y, 5, 16);
+if (bullets[i].y < -20) bullets.splice(i, 1);
+}
+for (let i = enemies.length - 1; i >= 0; i--) {
+const e = enemies[i]; e.y += e.speed;
+const r = e.size / 2, cx = e.x + r, cy = e.y + r;
+ctx.fillStyle = '#F43F5E';
+ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.fill();
+ctx.fillStyle = '#BE123C';
+ctx.beginPath(); ctx.arc(cx - r * 0.25, cy - r * 0.2, r * 0.3, 0, Math.PI * 2); ctx.fill();
+let hit = false;
+for (let j = bullets.length - 1; j >= 0; j--) {
+if (Math.hypot(bullets[j].x - cx, bullets[j].y - cy) < r + 6) {
+bullets.splice(j, 1); enemies.splice(i, 1);
+score += 10;
+addBonusHeartCheck(playerX, catY - 45);
+hit = true; break;
+}
+}
+if (!hit) {
+if (invuln === 0 && Math.hypot(cx - playerX, cy - catY) < r + 20) {
+enemies.splice(i, 1); lives--; invuln = 55; haptic('heavy');
+if (lives <= 0) { lives = 0; onGameOver(); }
+} else if (e.y > canvas.height + 50) enemies.splice(i, 1);
+}
+}
+drawCatCharacter(playerX, catY);
+}
+} else if (activeGame === 'race') {
+const roadW = Math.min(340, canvas.width - 30);
+const roadLeft = (canvas.width - roadW) / 2;
+const carY = canvas.height - 105;
+const spd = isHolding && !isGameOver ? raceSpeed * 1.6 : raceSpeed;
+ctx.fillStyle = '#1C1E26';
+ctx.fillRect(roadLeft, 0, roadW, canvas.height);
+if (!isGameOver) roadOffset = (roadOffset + spd) % 60;
+ctx.fillStyle = 'rgba(255,255,255,0.12)';
+for (let y = -60 + roadOffset; y < canvas.height; y += 60) {
+ctx.fillRect(roadLeft + roadW / 3 - 1.5, y, 3, 28);
+ctx.fillRect(roadLeft + (roadW * 2) / 3 - 1.5, y, 3, 28);
+}
+if (!isGameOver) {
+score += isHolding ? 2 : 1;
+addBonusHeartCheck(playerX, carY - 50);
+if (tick % 36 === 0) {
+const lane = Math.floor(Math.random() * 3);
+traffic.push({ x: roadLeft + (roadW / 6) + lane * (roadW / 3), y: -80, speed: spd * 0.65, color: '#F43F5E' });
+}
+if (tick % 50 === 0) {
+const lane = Math.floor(Math.random() * 3);
+coins.push({ x: roadLeft + (roadW / 6) + lane * (roadW / 3), y: -40 });
+}
+for (let i = coins.length - 1; i >= 0; i--) {
+coins[i].y += spd;
+ctx.fillStyle = '#F59E0B';
+ctx.beginPath(); ctx.arc(coins[i].x, coins[i].y, 10, 0, Math.PI * 2); ctx.fill();
+if (Math.abs(coins[i].x - playerX) < 32 && Math.abs(coins[i].y - carY) < 44) {
+score += 50; haptic('light');
+floatingTexts.push({ text: '+50', x: coins[i].x, y: coins[i].y, life: 25, color: '#F59E0B' });
+coins.splice(i, 1);
+} else if (coins[i].y > canvas.height + 30) coins.splice(i, 1);
+}
+for (let i = traffic.length - 1; i >= 0; i--) {
+const t = traffic[i]; t.y += t.speed;
+ctx.fillStyle = t.color;
+ctx.fillRect(t.x - 20, t.y - 36, 40, 72);
+if (invuln === 0 && Math.abs(t.x - playerX) < 36 && Math.abs(t.y - carY) < 66) {
+traffic.splice(i, 1); lives--; invuln = 55; haptic('heavy');
+if (lives <= 0) { lives = 0; onGameOver(); }
+} else if (t.y > canvas.height + 90) traffic.splice(i, 1);
+}
+if (invuln === 0 || Math.floor(invuln / 4) % 2 === 1) {
+ctx.fillStyle = '#3B82F6';
+ctx.fillRect(playerX - 20, carY - 36, 40, 72);
+}
+}
+} else if (activeGame === 'snake') {
+if (!isGameOver && tick % 6 === 0) {
+snakeDir = nextDir;
+const head = { x: snake[0].x + snakeDir.x, y: snake[0].y + snakeDir.y };
+if (head.x < 0) head.x = cols - 1; if (head.x >= cols) head.x = 0;
+if (head.y < 3) head.y = rows - 1; if (head.y >= rows) head.y = 3;
+if (snake.some(s => s.x === head.x && s.y === head.y)) { onGameOver(); }
+else {
+snake.unshift(head);
+if (head.x === apple.x && head.y === apple.y) {
+score += 25; haptic('light');
+apple = { x: 1 + Math.floor(Math.random() * (cols - 2)), y: 3 + Math.floor(Math.random() * (rows - 4)) };
+} else snake.pop();
+}
+}
+ctx.fillStyle = '#F43F5E';
+ctx.beginPath(); ctx.arc(apple.x * gridSize + 10, apple.y * gridSize + 10, 7, 0, Math.PI * 2); ctx.fill();
+snake.forEach((s, idx) => {
+ctx.fillStyle = idx === 0 ? '#10B981' : '#059669';
+ctx.fillRect(s.x * gridSize + 2, s.y * gridSize + 2, gridSize - 4, gridSize - 4);
+});
+} else if (activeGame === 'catch') {
+const basketY = canvas.height - 80;
+if (slowTimer > 0) slowTimer--;
+if (!isGameOver) {
+if (tick % 22 === 0) {
+const r = Math.random();
+fallingItems.push({ x: 25 + Math.random() * (canvas.width - 50), y: -25, speed: 4.5 + Math.random() * 3.5, type: r < 0.25 ? 'bomb' : (r < 0.35 ? 'slow' : 'star') });
+}
+const mult = slowTimer > 0 ? 0.45 : 1;
+for (let i = fallingItems.length - 1; i >= 0; i--) {
+const it = fallingItems[i]; it.y += it.speed * mult;
+ctx.fillStyle = it.type === 'bomb' ? '#F43F5E' : (it.type === 'slow' ? '#3B82F6' : '#F59E0B');
+ctx.beginPath(); ctx.arc(it.x, it.y, 9, 0, Math.PI * 2); ctx.fill();
+if (Math.abs(it.x - playerX) < 42 && Math.abs(it.y - basketY) < 24) {
+if (it.type === 'bomb') { lives--; haptic('heavy'); if (lives <= 0) { lives = 0; onGameOver(); } }
+else if (it.type === 'slow') { slowTimer = 180; haptic('light'); }
+else { score += 25; addBonusHeartCheck(playerX, basketY - 30); haptic('light'); }
+fallingItems.splice(i, 1);
+} else if (it.y > canvas.height + 30) fallingItems.splice(i, 1);
+}
+}
+ctx.fillStyle = slowTimer > 0 ? '#3B82F6' : '#F3F4F6';
+ctx.fillRect(playerX - 38, basketY - 6, 76, 12);
+} else if (activeGame === 'flappy') {
+const catX = 85, gap = 165;
+if (!isGameOver) {
+flappyVel += 0.42; flappyY += flappyVel;
+if (tick % 92 === 0) pipes.push({ x: canvas.width + 40, topH: 70 + Math.random() * (canvas.height - gap - 160), passed: false });
+if (flappyY < 20 || flappyY > canvas.height - 20) onGameOver();
+ctx.fillStyle = '#1C1E26';
+for (let i = pipes.length - 1; i >= 0; i--) {
+const p = pipes[i]; p.x -= 4.2;
+ctx.fillRect(p.x, 0, 50, p.topH);
+ctx.fillRect(p.x, p.topH + gap, 50, canvas.height - (p.topH + gap));
+if (!p.passed && p.x + 50 < catX) { p.passed = true; score += 50; haptic('light'); }
+if (catX + 18 > p.x && catX - 18 < p.x + 50 && (flappyY - 18 < p.topH || flappyY + 18 > p.topH + gap)) onGameOver();
+if (p.x < -60) pipes.splice(i, 1);
+}
+drawCatCharacter(catX, flappyY);
+}
+}
+for (let i = floatingTexts.length - 1; i >= 0; i--) {
+const ft = floatingTexts[i]; ft.y -= 1.2; ft.life--;
+ctx.fillStyle = ft.color; ctx.font = 'bold 16px sans-serif'; ctx.textAlign = 'center';
+ctx.fillText(ft.text, ft.x, ft.y); ctx.textAlign = 'left';
+if (ft.life <= 0) floatingTexts.splice(i, 1);
+}
+hudScore.textContent = score;
+hudLives.textContent = lives <= 6 ? '♥'.repeat(lives) : '♥ x' + lives;
+}
+requestAnimationFrame(gameLoop);
+}
+updateHeaderUI();
+const startParam = new URLSearchParams(window.location.search).get('game');
+if (['cat', 'race', 'snake', 'catch', 'flappy'].includes(startParam)) {
+launchGame(startParam);
+}
+gameLoop();
 </script>
 </body>
 </html>
-
